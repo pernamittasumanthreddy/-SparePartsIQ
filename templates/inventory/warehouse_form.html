@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{% if is_edit %}Edit Warehouse{% else %}Add Warehouse{% endif %} — SparePartsIQ{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-7"><div class="sp-card">
+    <div class="sp-card-header"><h6 class="sp-card-title">{% if is_edit %}Edit Warehouse{% else %}New Warehouse{% endif %}</h6></div>
+    <div class="p-4">
+        <form method="post">{% csrf_token %}
+            {% for field in form %}
+            <div class="mb-3">
+                {% if field.field.widget.input_type == 'checkbox' %}<div class="form-check">{{ field }} <label class="form-check-label fw-semibold">{{ field.label }}</label></div>
+                {% else %}<label class="form-label small fw-semibold">{{ field.label }}</label>{{ field }}{% endif %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary btn-sm px-4">Save Warehouse</button>
+            <a href="{% url 'inventory:warehouse_list' %}" class="btn btn-outline-secondary btn-sm">Cancel</a>
+        </form>
+    </div>
+</div></div></div>
+{% endblock %}
