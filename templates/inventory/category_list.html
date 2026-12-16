@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Part Categories — SparePartsIQ{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="sp-card">
+            <div class="sp-card-header"><h6 class="sp-card-title">Spare Part Categories</h6></div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead><tr><th>Code</th><th>Name</th><th>Description</th><th>SKUs</th></tr></thead>
+                    <tbody>
+                        {% for c in categories %}
+                        <tr>
+                            <td class="mono fw-semibold">{{ c.code }}</td>
+                            <td class="fw-semibold">{{ c.name }}</td>
+                            <td class="small text-muted">{{ c.description }}</td>
+                            <td class="mono">{{ c.spare_parts.count }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% if user.is_admin_role %}
+    <div class="col-lg-5">
+        <div class="sp-card p-4">
+            <h6 class="fw-bold mb-3">Add Category</h6>
+            <form method="post">{% csrf_token %}
+                {% for field in form %}
+                <div class="mb-3"><label class="form-label small fw-semibold">{{ field.label }}</label>{{ field }}</div>
+                {% endfor %}
+                <button type="submit" class="btn btn-primary btn-sm">Create Category</button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
