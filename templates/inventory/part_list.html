@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Spare Parts Catalog — SparePartsIQ{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h4 class="fw-bold mb-0">Spare Parts Catalog</h4>
+        <div class="text-muted small">Searchable industrial MRO parts directory with real-time stock thresholds</div>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="?export=csv{% if q %}&q={{ q }}{% endif %}{% if category_id %}&category={{ category_id }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-download me-1"></i> Export CSV
+        </a>
+        {% if user.can_manage_inventory %}
+        <a href="{% url 'inventory:part_create' %}" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-lg me-1"></i> Add Spare Part
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Search & Filters -->
+<div class="sp-card p-3 mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold mb-1">Search Name, Part ID, OEM #, Machine</label>
+            <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="e.g. SKF, PRT-1001, CNC...">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold mb-1">Category</label>
+            <select name="category" class="form-select form-select-sm">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                <option value="{{ cat.id }}" {% if category_id == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold mb-1">Stock Status</label>
+            <select name="status" class="form-select form-select-sm">
+                <option value="">All Statuses</option>
+                <option value="OPTIMAL" {% if status_filter == 'OPTIMAL' %}selected{% endif %}>Optimal</option>
+                <option value="LOW_STOCK" {% if status_filter == 'LOW_STOCK' %}selected{% endif %}>Low Stock</option>
+                <option value="OUT_OF_STOCK" {% if status_filter == 'OUT_OF_STOCK' %}selected{% endif %}>Out of Stock</option>
+                <option value="OVERSTOCK" {% if status_filter == 'OVERSTOCK' %}selected{% endif %}>Overstock</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold mb-1">Criticality</label>
+            <select name="criticality" class="form-select form-select-sm">
+                <option value="">All Levels</option>
+                {% for val, lbl in criticality_choices %}
+                <option value="{{ val }}" {% if criticality == val %}selected{% endif %}>{{ lbl }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-1 d-grid">
+            <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+        </div>
+    </form>
+</div>
+
+<div class="sp-card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Part ID</th>
+                    <th>Part Name &amp; OEM #</th>
+                    <th>Category</th>
+                    <th>Stock (Cur / Min / Max)</th>
+                    <th>Unit Price</th>
+                    <th>Lead Time</th>
+                    <th>Criticality</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in page_obj %}
+                <tr>
+                    <td class="mono fw-semibold"><a href="{% url 'inventory:part_detail' p.pk %}" class="text-decoration-none">{{ p.part_id }}</a></td>
+                    <td>
+                        <a href="{% url 'inventory:part_detail' p.pk %}" class="fw-semibold text-dark text-decoration-none">{{ p.part_name }}</a>
+                        <div class="small text-muted mono">{{ p.part_number }} · {{ p.storage_location }}</div>
+                    </td>
+                    <td>{{ p.category.name }}</td>
+                    <td class="mono">
+                        <span class="fw-bold">{{ p.current_stock }}</span>
+                        <span class="text-muted">/ {{ p.minimum_stock }} / {{ p.maximum_stock }}</span>
+                    </td>
+                    <td class="mono">{{ sys_settings.currency_symbol }}{{ p.unit_price|floatformat:2 }}</td>
+                    <td class="mono">{{ p.average_lead_time }}d</td>
+                    <td>
+                        {% if p.criticality_level == 'CRITICAL' %}<span class="badge badge-soft-danger">Critical</span>
+                        {% elif p.criticality_level == 'HIGH' %}<span class="badge badge-soft-warning">High</span>
+                        {% elif p.criticality_level == 'MEDIUM' %}<span class="badge badge-soft-info">Medium</span>
+                        {% else %}<span class="badge badge-soft-slate">Low</span>{% endif %}
+                    </td>
+                    <td>
+                        {% if p.stock_status == 'OUT_OF_STOCK' %}<span class="badge badge-soft-danger">Out of Stock</span>
+                        {% elif p.stock_status == 'LOW_STOCK' %}<span class="badge badge-soft-warning">Low Stock</span>
+                        {% elif p.stock_status == 'OVERSTOCK' %}<span class="badge badge-soft-info">Overstock</span>
+                        {% else %}<span class="badge badge-soft-success">In Stock</span>{% endif %}
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a href="{% url 'inventory:part_detail' p.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+                        {% if user.can_manage_inventory %}
+                        <a href="{% url 'inventory:part_edit' p.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="9" class="text-center py-4 text-muted">No spare parts matched your search criteria.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if page_obj.has_other_pages %}
+    <div class="p-3 border-top d-flex justify-content-between align-items-center small">
+        <span class="text-muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        <div class="btn-group btn-group-sm">
+            {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&q={{ q }}&category={{ category_id }}&status={{ status_filter }}" class="btn btn-outline-secondary">Previous</a>{% endif %}
+            {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&q={{ q }}&category={{ category_id }}&status={{ status_filter }}" class="btn btn-outline-secondary">Next</a>{% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
