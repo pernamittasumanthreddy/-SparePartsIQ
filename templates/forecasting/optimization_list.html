@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Reorder & Safety Stock Optimization — SparePartsIQ{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h4 class="fw-bold mb-0">Inventory Optimization &amp; Reorder Recommendations</h4>
+        <div class="text-muted small">Safety stock, Reorder Points (ROP), Economic Order Quantities (EOQ), and Shortage Risk</div>
+    </div>
+    <a href="?export=xlsx" class="btn btn-success btn-sm"><i class="bi bi-file-earmark-excel me-1"></i> Export Excel Report</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="sp-kpi-card"><div class="sp-kpi-label">Parts Requiring Reorder</div><div class="sp-kpi-value text-primary">{{ reorder_needed_count }}</div></div></div>
+    <div class="col-md-3"><div class="sp-kpi-card"><div class="sp-kpi-label">Critical / High Risk</div><div class="sp-kpi-value text-danger">{{ critical_risk_count }}</div></div></div>
+    <div class="col-md-3"><div class="sp-kpi-card"><div class="sp-kpi-label">Fast-Moving SKUs</div><div class="sp-kpi-value text-success">{{ fast_count }}</div></div></div>
+    <div class="col-md-3"><div class="sp-kpi-card"><div class="sp-kpi-label">Slow / Non-Moving</div><div class="sp-kpi-value text-warning">{{ slow_count }}</div></div></div>
+</div>
+
+<div class="sp-card p-3 mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold mb-1">Shortage Risk</label>
+            <select name="risk" class="form-select form-select-sm">
+                <option value="">All Risk Levels</option>
+                <option value="CRITICAL" {% if risk_filter == 'CRITICAL' %}selected{% endif %}>Critical</option>
+                <option value="HIGH" {% if risk_filter == 'HIGH' %}selected{% endif %}>High</option>
+                <option value="MODERATE" {% if risk_filter == 'MODERATE' %}selected{% endif %}>Moderate</option>
+                <option value="LOW" {% if risk_filter == 'LOW' %}selected{% endif %}>Low</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold mb-1">Movement Velocity</label>
+            <select name="movement" class="form-select form-select-sm">
+                <option value="">All Classes</option>
+                <option value="FAST" {% if movement_filter == 'FAST' %}selected{% endif %}>Fast-Moving</option>
+                <option value="MEDIUM" {% if movement_filter == 'MEDIUM' %}selected{% endif %}>Medium-Moving</option>
+                <option value="SLOW" {% if movement_filter == 'SLOW' %}selected{% endif %}>Slow-Moving</option>
+                <option value="NON_MOVING" {% if movement_filter == 'NON_MOVING' %}selected{% endif %}>Non-Moving</option>
+            </select>
+        </div>
+        <div class="col-md-4 d-grid"><button type="submit" class="btn btn-primary btn-sm">Apply Filters</button></div>
+    </form>
+</div>
+
+<div class="sp-card">
+    <div class="table-responsive">
+        <table class="table table-hover table-sm mb-0">
+            <thead>
+                <tr>
+                    <th>Part</th>
+                    <th>Stock</th>
+                    <th>Safety Stock</th>
+                    <th>ROP</th>
+                    <th>EOQ</th>
+                    <th>Days Supply</th>
+                    <th>Risk</th>
+                    <th>Velocity / ABC</th>
+                    <th>Rec. Order</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pf in forecasts %}
+                <tr>
+                    <td>
+                        <a href="{% url 'forecasting:part_forecast_detail' pf.spare_part.pk %}" class="mono fw-semibold text-decoration-none">{{ pf.spare_part.part_id }}</a>
+                        <div class="small text-muted">{{ pf.spare_part.part_name|truncatechars:26 }}</div>
+                    </td>
+                    <td class="mono fw-bold">{{ pf.spare_part.current_stock }}</td>
+                    <td class="mono">{{ pf.safety_stock|floatformat:1 }}</td>
+                    <td class="mono fw-semibold">{{ pf.reorder_point|floatformat:1 }}</td>
+                    <td class="mono">{{ pf.eoq|floatformat:0 }}</td>
+                    <td class="mono">{{ pf.days_of_supply|floatformat:0 }}d</td>
+                    <td>
+                        {% if pf.shortage_risk == 'CRITICAL' %}<span class="badge badge-soft-danger">Critical</span>
+                        {% elif pf.shortage_risk == 'HIGH' %}<span class="badge badge-soft-warning">High</span>
+                        {% elif pf.shortage_risk == 'MODERATE' %}<span class="badge badge-soft-info">Moderate</span>
+                        {% else %}<span class="badge badge-soft-success">Low</span>{% endif %}
+                    </td>
+                    <td><span class="badge badge-soft-slate">{{ pf.movement_class }}</span> <span class="badge bg-dark">Class {{ pf.abc_class }}</span></td>
+                    <td class="mono fw-bold {% if pf.recommended_order_qty > 0 %}text-primary{% else %}text-muted{% endif %}">{{ pf.recommended_order_qty }}</td>
+                    <td class="text-end">
+                        {% if pf.recommended_order_qty > 0 %}
+                        <a href="{% url 'procurement:po_create' %}?part={{ pf.spare_part.pk }}&qty={{ pf.recommended_order_qty }}" class="btn btn-sm btn-primary">Create PO</a>
+                        {% else %}
+                        <span class="small text-muted">Adequate</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
