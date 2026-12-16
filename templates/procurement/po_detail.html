@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}{{ po.po_number }} — SparePartsIQ{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-dark mono">{{ po.po_number }}</span>
+            <h4 class="fw-bold mb-0">{{ po.supplier.name }}</h4>
+        </div>
+        <div class="text-muted small mt-1">Order Date: {{ po.order_date|date:"Y-m-d" }} · Expected: {{ po.expected_delivery_date|date:"Y-m-d" }} · Status: <strong>{{ po.get_status_display }}</strong></div>
+    </div>
+    <div class="d-flex gap-2">
+        <form method="post" class="d-flex gap-2">
+            {% csrf_token %}
+            {% if po.status == 'PENDING' or po.status == 'DRAFT' %}
+            <button type="submit" name="action" value="approve" class="btn btn-info btn-sm text-white">Approve PO</button>
+            {% endif %}
+            {% if po.status == 'PENDING' or po.status == 'APPROVED' %}
+            <button type="submit" name="action" value="order" class="btn btn-primary btn-sm">Mark Ordered</button>
+            {% endif %}
+            {% if po.status != 'RECEIVED' and po.status != 'CANCELLED' %}
+            <button type="submit" name="action" value="receive" class="btn btn-success btn-sm"><i class="bi bi-box-arrow-in-down me-1"></i> Receive Delivery &amp; Update Stock</button>
+            <button type="submit" name="action" value="cancel" class="btn btn-outline-danger btn-sm">Cancel</button>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<div class="sp-card">
+    <div class="sp-card-header"><h6 class="sp-card-title">Order Line Items</h6><span class="fw-bold mono">Total: {{ sys_settings.currency_symbol }}{{ po.total_amount|floatformat:2|intcomma }}</span></div>
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead><tr><th>Part ID</th><th>Part Name</th><th>Qty Ordered</th><th>Qty Received</th><th>Unit Cost</th><th>Line Total</th></tr></thead>
+            <tbody>
+                {% for item in po.items.all %}
+                <tr>
+                    <td class="mono"><a href="{% url 'inventory:part_detail' item.spare_part.pk %}">{{ item.spare_part.part_id }}</a></td>
+                    <td>{{ item.spare_part.part_name }}</td>
+                    <td class="mono fw-bold">{{ item.quantity_ordered }}</td>
+                    <td class="mono">{{ item.quantity_received }}</td>
+                    <td class="mono">{{ sys_settings.currency_symbol }}{{ item.unit_cost }}</td>
+                    <td class="mono fw-semibold">{{ sys_settings.currency_symbol }}{{ item.line_total|floatformat:2|intcomma }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
