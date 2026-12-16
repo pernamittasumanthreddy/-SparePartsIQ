@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}User Management — SparePartsIQ{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h4 class="fw-bold mb-0">User &amp; Role Management</h4>
+        <div class="text-muted small">Manage System Admins, Inventory Managers, and Maintenance Staff</div>
+    </div>
+    <a href="{% url 'accounts:user_create' %}" class="btn btn-primary btn-sm"><i class="bi bi-person-plus me-1"></i> Add User</a>
+</div>
+
+<div class="sp-card mb-3 p-3">
+    <form method="get" class="d-flex flex-wrap gap-2 align-items-center">
+        <label class="small fw-semibold text-muted">Filter by Role:</label>
+        <select name="role" class="form-select form-select-sm" style="width: 220px;" onchange="this.form.submit()">
+            <option value="">All Roles</option>
+            {% for val, label in role_choices %}
+            <option value="{{ val }}" {% if role_filter == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </form>
+</div>
+
+<div class="sp-card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Employee ID</th>
+                    <th>Username</th>
+                    <th>Full Name</th>
+                    <th>Role</th>
+                    <th>Department</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td class="mono">{{ u.employee_id|default:"—" }}</td>
+                    <td class="fw-semibold">{{ u.username }}</td>
+                    <td>{{ u.get_full_name|default:"—" }}</td>
+                    <td>
+                        {% if u.role == 'ADMIN' %}<span class="badge badge-soft-info">{{ u.get_role_display }}</span>
+                        {% elif u.role == 'MANAGER' %}<span class="badge badge-soft-success">{{ u.get_role_display }}</span>
+                        {% else %}<span class="badge badge-soft-warning">{{ u.get_role_display }}</span>{% endif %}
+                    </td>
+                    <td>{{ u.department }}</td>
+                    <td>{{ u.email }}</td>
+                    <td>
+                        {% if u.is_active %}<span class="badge badge-soft-success">Active</span>
+                        {% else %}<span class="badge badge-soft-danger">Inactive</span>{% endif %}
+                    </td>
+                    <td class="text-end">
+                        <a href="{% url 'accounts:user_edit' u.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
