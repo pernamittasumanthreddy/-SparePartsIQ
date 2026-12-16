@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Analytics & Reports — SparePartsIQ{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h4 class="fw-bold mb-0">Inventory Analytics &amp; Executive Reports</h4>
+        <div class="text-muted small">ABC Pareto classification, supplier SLA scorecard, and departmental consumption</div>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'forecasting:optimization_list' %}?export=xlsx" class="btn btn-success btn-sm"><i class="bi bi-file-earmark-excel me-1"></i> Export Excel Report</a>
+        <a href="{% url 'inventory:part_list' %}?export=csv" class="btn btn-outline-secondary btn-sm"><i class="bi bi-filetype-csv me-1"></i> Export Catalog CSV</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="sp-kpi-card">
+            <div class="sp-kpi-label">Class A (High Value ~80%)</div>
+            <div class="sp-kpi-value text-primary">{{ abc_summary.A.count }} SKUs</div>
+            <div class="sp-kpi-sub">Annual demand value: {{ sys_settings.currency_symbol }}{{ abc_summary.A.value|floatformat:0|intcomma }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="sp-kpi-card">
+            <div class="sp-kpi-label">Class B (Medium Value ~15%)</div>
+            <div class="sp-kpi-value text-info">{{ abc_summary.B.count }} SKUs</div>
+            <div class="sp-kpi-sub">Annual demand value: {{ sys_settings.currency_symbol }}{{ abc_summary.B.value|floatformat:0|intcomma }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="sp-kpi-card">
+            <div class="sp-kpi-label">Class C (Low Value ~5%)</div>
+            <div class="sp-kpi-value text-secondary">{{ abc_summary.C.count }} SKUs</div>
+            <div class="sp-kpi-sub">Annual demand value: {{ sys_settings.currency_symbol }}{{ abc_summary.C.value|floatformat:0|intcomma }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="sp-card h-100">
+            <div class="sp-card-header"><h6 class="sp-card-title">Supplier Delivery Performance Scorecard</h6></div>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Supplier</th><th>Quoted Lead</th><th>Actual Avg Lead</th><th>Orders</th><th>On-Time Rate</th></tr></thead>
+                    <tbody>
+                        {% for row in supplier_perf %}
+                        <tr>
+                            <td class="fw-semibold">{{ row.supplier.name }}</td>
+                            <td class="mono">{{ row.supplier.avg_lead_time_days }}d</td>
+                            <td class="mono">{{ row.stats.actual_avg_lead_time }}d</td>
+                            <td class="mono">{{ row.stats.total_received }}</td>
+                            <td>
+                                <span class="badge {% if row.stats.on_time_rate >= 90 %}badge-soft-success{% elif row.stats.on_time_rate >= 75 %}badge-soft-warning{% else %}badge-soft-danger{% endif %}">
+                                    {{ row.stats.on_time_rate }}%
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="sp-card h-100">
+            <div class="sp-card-header"><h6 class="sp-card-title">Consumption by Department</h6></div>
+            <div class="p-3"><div class="chart-container"><canvas id="deptChart"></canvas></div></div>
+        </div>
+    </div>
+</div>
+
+<script id="deptChartData" type="application/json">{{ dept_chart_json|safe }}</script>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const d = parseJsonScript("deptChartData");
+    if (!d) return;
+    new Chart(document.getElementById("deptChart"), {
+        type: "bar",
+        data: {
+            labels: d.labels,
+            datasets: [{ label: "Total Units Consumed", data: d.values, backgroundColor: "#0284c7", borderRadius: 5 }]
+        },
+        options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+});
+</script>
+{% endblock %}
