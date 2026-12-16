@@ -1,0 +1,383 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Industrial Dashboard — SparePartsIQ{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h4 class="fw-bold mb-0">{{ sys_settings.company_name }} — Industrial MRO Dashboard</h4>
+        <div class="text-muted small">Real-time inventory health, local ML demand forecasts, and procurement KPIs</div>
+    </div>
+    <div class="d-flex gap-2">
+        {% if user.can_manage_inventory %}
+        <a href="{% url 'forecasting:forecast_center' %}" class="btn btn-primary btn-sm">
+            <i class="bi bi-cpu me-1"></i> Run ML Forecast
+        </a>
+        <a href="{% url 'procurement:po_create' %}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-plus-lg me-1"></i> Create PO
+        </a>
+        {% else %}
+        <a href="{% url 'procurement:request_create' %}" class="btn btn-primary btn-sm">
+            <i class="bi bi-wrench me-1"></i> Request Spare Part
+        </a>
+        <a href="{% url 'inventory:consumption_create' %}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-clipboard-plus me-1"></i> Log Consumption
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- 10 Required KPI Cards -->
+<div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3 mb-4">
+    <div class="col">
+        <div class="sp-kpi-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="sp-kpi-label">Total Spare Parts</div>
+                    <div class="sp-kpi-value">{{ kpi.total_parts }}</div>
+                    <div class="sp-kpi-sub">Active SKUs</div>
+                </div>
+                <div class="sp-kpi-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-box-seam"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="sp-kpi-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="sp-kpi-label">Inventory Value</div>
+                    <div class="sp-kpi-value">{{ sys_settings.currency_symbol }}{{ kpi.total_inventory_value|floatformat:0|intcomma }}</div>
+                    <div class="sp-kpi-sub">Total Valuation</div>
+                </div>
+                <div class="sp-kpi-icon bg-success bg-opacity-10 text-success"><i class="bi bi-currency-dollar"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="sp-kpi-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="sp-kpi-label">Available Stock</div>
+                    <div class="sp-kpi-value">{{ kpi.available_stock_units|intcomma }}</div>
+                    <div class="sp-kpi-sub">Units on hand</div>
+                </div>
+                <div class="sp-kpi-icon bg-info bg-opacity-10 text-info"><i class="bi bi-stack"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="sp-kpi-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="sp-kpi-label">Low-Stock Items</div>
+                    <div class="sp-kpi-value text-warning">{{ kpi.low_stock_items }}</div>
+                    <div class="sp-kpi-sub">At or below min</div>
+                </div>
+                <div class="sp-kpi-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-exclamation-triangle"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="sp-kpi-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="sp-kpi-label">Out-of-Stock</div>
+                    <div class="sp-kpi-value text-danger">{{ kpi.out_of_stock_items }}</div>
+                    <div class="sp-kpi-sub">Zero stock SKUs</div>
+                </div>
+                <div class="sp-kpi-icon bg-danger bg-opacity-10 text-danger"><i class="bi bi-x-octagon"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="sp-kpi-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="sp-kpi-label">30-Day ML Demand</div>
+                    <div class="sp-kpi-value">{{ kpi.predicted_30d_demand|floatformat:0|intcomma }}</div>
+                    <div class="sp-kpi-sub">Predicted units</div>
+                </div>
+                <div class="sp-kpi-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-graph-up-arrow"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="sp-kpi-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="sp-kpi-label">Pending POs</div>
+                    <div class="sp-kpi-value">{{ kpi.pending_pos }}</div>
+                    <div class="sp-kpi-sub">Open orders</div>
+                </div>
+                <div class="sp-kpi-icon bg-secondary bg-opacity-10 text-secondary"><i class="bi bi-truck"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="sp-kpi-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="sp-kpi-label">Supplier On-Time</div>
+                    <div class="sp-kpi-value">{{ kpi.supplier_delivery_perf }}%</div>
+                    <div class="sp-kpi-sub">Delivery SLA</div>
+                </div>
+                <div class="sp-kpi-icon bg-success bg-opacity-10 text-success"><i class="bi bi-check2-circle"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="sp-kpi-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="sp-kpi-label">Inv. Turnover</div>
+                    <div class="sp-kpi-value">{{ kpi.inventory_turnover }}x</div>
+                    <div class="sp-kpi-sub">Annualized ratio</div>
+                </div>
+                <div class="sp-kpi-icon bg-info bg-opacity-10 text-info"><i class="bi bi-arrow-repeat"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="sp-kpi-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="sp-kpi-label">Forecast Accuracy</div>
+                    <div class="sp-kpi-value text-success">{{ kpi.forecast_accuracy }}%</div>
+                    <div class="sp-kpi-sub">Backtest average</div>
+                </div>
+                <div class="sp-kpi-icon bg-success bg-opacity-10 text-success"><i class="bi bi-bullseye"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 6 Required Dashboard Charts -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-6">
+        <div class="sp-card h-100">
+            <div class="sp-card-header">
+                <h6 class="sp-card-title">Monthly Consumption Trend (Units)</h6>
+                <span class="badge badge-soft-slate">Last 12 Months</span>
+            </div>
+            <div class="p-3"><div class="chart-container"><canvas id="chartConsumption"></canvas></div></div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="sp-card h-100">
+            <div class="sp-card-header">
+                <h6 class="sp-card-title">Predicted vs Actual Demand (ML Backtest + Forecast)</h6>
+                <span class="badge badge-soft-info">Aggregate Units</span>
+            </div>
+            <div class="p-3"><div class="chart-container"><canvas id="chartPredVsActual"></canvas></div></div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="sp-card h-100">
+            <div class="sp-card-header"><h6 class="sp-card-title">Stock Distribution by Category</h6></div>
+            <div class="p-3"><div class="chart-container"><canvas id="chartCategory"></canvas></div></div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="sp-card h-100">
+            <div class="sp-card-header"><h6 class="sp-card-title">Fast-Moving vs Slow-Moving Parts</h6></div>
+            <div class="p-3"><div class="chart-container"><canvas id="chartMovement"></canvas></div></div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="sp-card h-100">
+            <div class="sp-card-header"><h6 class="sp-card-title">Shortage Risk Distribution</h6></div>
+            <div class="p-3"><div class="chart-container"><canvas id="chartRisk"></canvas></div></div>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="sp-card">
+            <div class="sp-card-header">
+                <h6 class="sp-card-title">Monthly Inventory Value ({{ sys_settings.currency_symbol }})</h6>
+                <span class="badge badge-soft-slate">12-Month Valuation Trajectory</span>
+            </div>
+            <div class="p-3"><div class="chart-container"><canvas id="chartInventoryValue"></canvas></div></div>
+        </div>
+    </div>
+</div>
+
+<!-- Actionable Watchlists -->
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="sp-card h-100">
+            <div class="sp-card-header">
+                <h6 class="sp-card-title">ML Reorder Recommendations</h6>
+                {% if user.can_manage_inventory %}
+                <a href="{% url 'forecasting:optimization_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                {% endif %}
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr><th>Part</th><th>Stock / ROP</th><th>Supply</th><th>Rec. Order</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        {% for pf in reorder_alerts %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'inventory:part_detail' pf.spare_part.pk %}" class="fw-semibold text-decoration-none">{{ pf.spare_part.part_id }}</a>
+                                <div class="small text-muted">{{ pf.spare_part.part_name|truncatechars:28 }}</div>
+                            </td>
+                            <td class="mono">{{ pf.spare_part.current_stock }} / {{ pf.reorder_point|floatformat:0 }}</td>
+                            <td>
+                                <span class="badge {% if pf.shortage_risk == 'CRITICAL' %}badge-soft-danger{% else %}badge-soft-warning{% endif %}">
+                                    {{ pf.days_of_supply|floatformat:0 }}d
+                                </span>
+                            </td>
+                            <td class="mono fw-bold text-primary">{{ pf.recommended_order_qty }}</td>
+                            <td class="text-end">
+                                {% if user.can_manage_inventory %}
+                                <a href="{% url 'procurement:po_create' %}?part={{ pf.spare_part.pk }}&qty={{ pf.recommended_order_qty }}" class="btn btn-xs btn-outline-primary py-0 px-2 small">Order</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center text-muted py-3">All spare parts are above reorder points.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="sp-card h-100">
+            <div class="sp-card-header">
+                <h6 class="sp-card-title">Low &amp; Out-of-Stock Watchlist</h6>
+                <a href="{% url 'inventory:part_list' %}?status=LOW_STOCK" class="btn btn-sm btn-outline-danger">Filter Alerts</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr><th>Part ID</th><th>Name</th><th>Stock / Min</th><th>Status</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for p in critical_parts %}
+                        <tr>
+                            <td class="mono"><a href="{% url 'inventory:part_detail' p.pk %}" class="text-decoration-none">{{ p.part_id }}</a></td>
+                            <td>{{ p.part_name|truncatechars:32 }}</td>
+                            <td class="mono">{{ p.current_stock }} / {{ p.minimum_stock }}</td>
+                            <td>
+                                {% if p.stock_status == 'OUT_OF_STOCK' %}
+                                <span class="badge badge-soft-danger">Out of Stock</span>
+                                {% else %}
+                                <span class="badge badge-soft-warning">Low Stock</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center text-muted py-3">No low-stock or out-of-stock alerts.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script id="dashboardChartsData" type="application/json">{{ charts_json|safe }}</script>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const data = parseJsonScript("dashboardChartsData");
+    if (!data) return;
+
+    const gridColor = "rgba(148, 163, 184, 0.2)";
+    const baseOpts = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { labels: { boxWidth: 12, font: { size: 11 } } } },
+        scales: { y: { beginAtZero: true, grid: { color: gridColor } }, x: { grid: { display: false } } }
+    };
+
+    new Chart(document.getElementById("chartConsumption"), {
+        type: "line",
+        data: {
+            labels: data.consumption.labels,
+            datasets: [{
+                label: "Units Consumed",
+                data: data.consumption.values,
+                borderColor: "#0284c7",
+                backgroundColor: "rgba(2, 132, 199, 0.12)",
+                fill: true,
+                tension: 0.3,
+                borderWidth: 2.5
+            }]
+        },
+        options: baseOpts
+    });
+
+    new Chart(document.getElementById("chartPredVsActual"), {
+        type: "bar",
+        data: {
+            labels: data.pred_vs_actual.labels,
+            datasets: [
+                { label: "Actual Consumption", data: data.pred_vs_actual.actual, backgroundColor: "#334155", borderRadius: 4 },
+                { label: "ML Predicted Demand", data: data.pred_vs_actual.predicted, backgroundColor: "#0284c7", borderRadius: 4 }
+            ]
+        },
+        options: baseOpts
+    });
+
+    new Chart(document.getElementById("chartCategory"), {
+        type: "doughnut",
+        data: {
+            labels: data.category_stock.labels,
+            datasets: [{
+                data: data.category_stock.units,
+                backgroundColor: ["#0284c7", "#059669", "#d97706", "#7c3aed", "#dc2626", "#475569"]
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } } } }
+    });
+
+    new Chart(document.getElementById("chartMovement"), {
+        type: "bar",
+        data: {
+            labels: data.movement.labels,
+            datasets: [{
+                label: "SKUs",
+                data: data.movement.values,
+                backgroundColor: ["#059669", "#0284c7", "#d97706", "#94a3b8"],
+                borderRadius: 5
+            }]
+        },
+        options: { ...baseOpts, plugins: { legend: { display: false } } }
+    });
+
+    new Chart(document.getElementById("chartRisk"), {
+        type: "pie",
+        data: {
+            labels: data.shortage_risk.labels,
+            datasets: [{
+                data: data.shortage_risk.values,
+                backgroundColor: ["#dc2626", "#f59e0b", "#0284c7", "#10b981"]
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } } } }
+    });
+
+    new Chart(document.getElementById("chartInventoryValue"), {
+        type: "line",
+        data: {
+            labels: data.inventory_value.labels,
+            datasets: [{
+                label: "Inventory Valuation",
+                data: data.inventory_value.values,
+                borderColor: "#059669",
+                backgroundColor: "rgba(5, 150, 105, 0.10)",
+                fill: true,
+                tension: 0.25,
+                borderWidth: 2.5
+            }]
+        },
+        options: baseOpts
+    });
+});
+</script>
+{% endblock %}
