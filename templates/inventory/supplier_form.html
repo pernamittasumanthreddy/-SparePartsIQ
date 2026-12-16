@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{% if is_edit %}Edit Supplier{% else %}Add Supplier{% endif %} — SparePartsIQ{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-8"><div class="sp-card">
+    <div class="sp-card-header"><h6 class="sp-card-title">{% if is_edit %}Edit Supplier{% else %}Register Supplier{% endif %}</h6></div>
+    <div class="p-4">
+        <form method="post">{% csrf_token %}
+            <div class="row g-3">
+                {% for field in form %}
+                <div class="col-md-{% if field.name == 'address' %}12{% else %}6{% endif %}">
+                    {% if field.field.widget.input_type == 'checkbox' %}<div class="form-check mt-3">{{ field }} <label class="form-check-label fw-semibold">{{ field.label }}</label></div>
+                    {% else %}<label class="form-label small fw-semibold">{{ field.label }}</label>{{ field }}{% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary btn-sm px-4">Save Supplier</button>
+                <a href="{% url 'inventory:supplier_list' %}" class="btn btn-outline-secondary btn-sm">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div></div></div>
+{% endblock %}
