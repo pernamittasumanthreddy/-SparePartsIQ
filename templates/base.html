@@ -1,0 +1,161 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SparePartsIQ — Industrial Spare Parts Intelligence{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="{% static 'css/sparepartsiq.css' %}" rel="stylesheet">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+<div class="sp-wrapper">
+    <!-- Sidebar -->
+    <aside class="sp-sidebar" id="spSidebar">
+        <div class="sp-brand">
+            <div class="sp-brand-icon"><i class="bi bi-gear-wide-connected"></i></div>
+            <div>
+                <div class="fw-bold text-white lh-sm" style="font-size: 1rem;">SparePartsIQ</div>
+                <div class="text-secondary" style="font-size: 0.72rem;">{{ sys_settings.plant_code }}</div>
+            </div>
+        </div>
+
+        <nav class="sp-nav">
+            <div class="sp-nav-section">Operations</div>
+            <a href="{% url 'core:dashboard' %}" class="sp-nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                <span class="sp-link-left"><i class="bi bi-speedometer2"></i><span>Industrial Dashboard</span></span>
+            </a>
+            <a href="{% url 'inventory:part_list' %}" class="sp-nav-link {% if 'part_' in request.resolver_match.url_name %}active{% endif %}">
+                <span class="sp-link-left"><i class="bi bi-box-seam"></i><span>Spare Parts Catalog</span></span>
+                {% if alert_total_stock_issues > 0 %}
+                <span class="badge bg-danger rounded-pill">{{ alert_total_stock_issues }}</span>
+                {% endif %}
+            </a>
+            <a href="{% url 'inventory:consumption_list' %}" class="sp-nav-link {% if 'consumption' in request.resolver_match.url_name %}active{% endif %}">
+                <span class="sp-link-left"><i class="bi bi-clipboard2-data"></i><span>Consumption Logs</span></span>
+            </a>
+            <a href="{% url 'procurement:request_list' %}" class="sp-nav-link {% if 'request_' in request.resolver_match.url_name %}active{% endif %}">
+                <span class="sp-link-left"><i class="bi bi-wrench-adjustable"></i><span>Part Requests</span></span>
+                {% if alert_pending_requests > 0 and user.can_manage_inventory %}
+                <span class="badge bg-warning text-dark rounded-pill">{{ alert_pending_requests }}</span>
+                {% endif %}
+            </a>
+
+            {% if user.can_manage_inventory %}
+            <div class="sp-nav-section">ML Intelligence &amp; Procurement</div>
+            <a href="{% url 'forecasting:forecast_center' %}" class="sp-nav-link {% if request.resolver_match.url_name == 'forecast_center' or request.resolver_match.url_name == 'part_forecast_detail' %}active{% endif %}">
+                <span class="sp-link-left"><i class="bi bi-graph-up-arrow"></i><span>Demand Forecasting</span></span>
+            </a>
+            <a href="{% url 'forecasting:optimization_list' %}" class="sp-nav-link {% if request.resolver_match.url_name == 'optimization_list' %}active{% endif %}">
+                <span class="sp-link-left"><i class="bi bi-sliders2"></i><span>Reorder Optimization</span></span>
+            </a>
+            <a href="{% url 'procurement:po_list' %}" class="sp-nav-link {% if 'po_' in request.resolver_match.url_name %}active{% endif %}">
+                <span class="sp-link-left"><i class="bi bi-truck"></i><span>Purchase Orders</span></span>
+            </a>
+            <a href="{% url 'core:analytics' %}" class="sp-nav-link {% if request.resolver_match.url_name == 'analytics' %}active{% endif %}">
+                <span class="sp-link-left"><i class="bi bi-bar-chart-line"></i><span>Analytics &amp; Reports</span></span>
+            </a>
+            {% endif %}
+
+            <div class="sp-nav-section">Facilities &amp; Network</div>
+            <a href="{% url 'inventory:warehouse_list' %}" class="sp-nav-link {% if 'warehouse' in request.resolver_match.url_name %}active{% endif %}">
+                <span class="sp-link-left"><i class="bi bi-building"></i><span>Warehouses</span></span>
+            </a>
+            <a href="{% url 'inventory:supplier_list' %}" class="sp-nav-link {% if 'supplier' in request.resolver_match.url_name %}active{% endif %}">
+                <span class="sp-link-left"><i class="bi bi-people"></i><span>Suppliers</span></span>
+            </a>
+            {% if user.can_manage_inventory %}
+            <a href="{% url 'inventory:category_list' %}" class="sp-nav-link {% if 'category' in request.resolver_match.url_name %}active{% endif %}">
+                <span class="sp-link-left"><i class="bi bi-tags"></i><span>Categories</span></span>
+            </a>
+            {% endif %}
+
+            {% if user.is_admin_role %}
+            <div class="sp-nav-section">System Administration</div>
+            <a href="{% url 'accounts:user_list' %}" class="sp-nav-link {% if 'user_' in request.resolver_match.url_name %}active{% endif %}">
+                <span class="sp-link-left"><i class="bi bi-shield-lock"></i><span>User Management</span></span>
+            </a>
+            <a href="{% url 'accounts:system_settings' %}" class="sp-nav-link {% if request.resolver_match.url_name == 'system_settings' %}active{% endif %}">
+                <span class="sp-link-left"><i class="bi bi-gear"></i><span>System Settings</span></span>
+            </a>
+            {% endif %}
+        </nav>
+
+        <div class="p-3 border-top border-secondary border-opacity-25 small text-secondary">
+            <div class="d-flex align-items-center justify-content-between">
+                <span>Local ML Engine</span>
+                <span class="badge bg-success bg-opacity-25 text-success">Offline Ready</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="sp-main">
+        <header class="sp-topbar">
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-sm btn-outline-secondary d-lg-none" id="sidebarToggleBtn" type="button">
+                    <i class="bi bi-list"></i>
+                </button>
+                <form action="{% url 'inventory:part_list' %}" method="get" class="d-none d-md-flex" style="width: 310px;">
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+                        <input type="text" name="q" class="form-control bg-light border-start-0" placeholder="Search Part ID, OEM #, or Machine...">
+                    </div>
+                </form>
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+                {% if alert_total_stock_issues > 0 %}
+                <a href="{% url 'inventory:part_list' %}?status=LOW_STOCK" class="btn btn-sm btn-outline-danger d-none d-sm-inline-flex align-items-center gap-1">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    <span>{{ alert_low_stock_count }} Low / {{ alert_out_stock_count }} Out</span>
+                </a>
+                {% endif %}
+
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-light border dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-person-circle text-primary"></i>
+                        <span class="fw-medium">{{ user.get_full_name|default:user.username }}</span>
+                        <span class="badge badge-soft-info">{{ user.get_role_display }}</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                        <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i class="bi bi-person me-2"></i>My Profile &amp; Session</a></li>
+                        <li><a class="dropdown-item" href="{% url 'accounts:password_change' %}"><i class="bi bi-key me-2"></i>Change Password</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form method="post" action="{% url 'accounts:logout' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Sign Out</button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="sp-content">
+            {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show py-2 px-3 mb-3" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close py-2" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/sparepartsiq.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
