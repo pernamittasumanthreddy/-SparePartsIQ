@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*.sqlite3
+db.sqlite3
+.env
+venv/
+.venv/
+ml_artifacts/*.joblib
+staticfiles/
+media/
+.pytest_cache/
+.coverage
+htmlcov/
+*.log
