@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Spare Part Requests — SparePartsIQ{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div><h4 class="fw-bold mb-0">Maintenance Spare Part Requests</h4><div class="text-muted small">Request, approve, and issue spare parts to maintenance teams</div></div>
+    <a href="{% url 'procurement:request_create' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i> Submit Part Request</a>
+</div>
+
+<div class="sp-card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Req #</th><th>Spare Part</th><th>Qty (Avail)</th><th>Machine / Dept</th><th>Urgency</th><th>Requested By</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+                {% for r in requests %}
+                <tr>
+                    <td class="mono fw-semibold">{{ r.request_number }}</td>
+                    <td>
+                        <a href="{% url 'inventory:part_detail' r.spare_part.pk %}" class="fw-semibold text-decoration-none">{{ r.spare_part.part_id }}</a>
+                        <div class="small text-muted">{{ r.spare_part.part_name|truncatechars:26 }}</div>
+                    </td>
+                    <td class="mono fw-bold">{{ r.quantity_requested }} <span class="text-muted fw-normal">({{ r.spare_part.current_stock }})</span></td>
+                    <td><span class="mono">{{ r.machine_id }}</span><div class="small text-muted">{{ r.department }}</div></td>
+                    <td>
+                        {% if r.urgency == 'EMERGENCY' %}<span class="badge badge-soft-danger">Emergency</span>
+                        {% elif r.urgency == 'URGENT' %}<span class="badge badge-soft-warning">Urgent</span>
+                        {% else %}<span class="badge badge-soft-slate">Normal</span>{% endif %}
+                    </td>
+                    <td>{{ r.requested_by.username }}</td>
+                    <td>
+                        {% if r.status == 'ISSUED' %}<span class="badge badge-soft-success">Issued</span>
+                        {% elif r.status == 'APPROVED' %}<span class="badge badge-soft-info">Approved</span>
+                        {% elif r.status == 'REJECTED' %}<span class="badge badge-soft-danger">Rejected</span>
+                        {% else %}<span class="badge badge-soft-warning">Pending</span>{% endif %}
+                    </td>
+                    <td class="text-end text-nowrap">
+                        {% if user.can_manage_inventory and r.status in 'PENDING,APPROVED' %}
+                        <form method="post" action="{% url 'procurement:request_action' r.pk %}" class="d-inline">
+                            {% csrf_token %}
+                            {% if r.status == 'PENDING' %}
+                            <button type="submit" name="action" value="approve" class="btn btn-xs btn-outline-info py-0 px-2 small">Approve</button>
+                            {% endif %}
+                            <button type="submit" name="action" value="issue" class="btn btn-xs btn-success py-0 px-2 small">Issue Stock</button>
+                            <button type="submit" name="action" value="reject" class="btn btn-xs btn-outline-danger py-0 px-2 small">Reject</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8" class="text-center py-4 text-muted">No spare part requests found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
