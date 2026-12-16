@@ -1,0 +1,73 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In — SparePartsIQ</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="{% static 'css/sparepartsiq.css' %}" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="min-vh-100 d-flex align-items-center justify-content-center p-3" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #0369a1 100%);">
+    <div class="row g-0 shadow-lg rounded-4 overflow-hidden bg-white" style="max-width: 920px; width: 100%;">
+        <div class="col-md-5 p-4 p-lg-5 text-white d-flex flex-column justify-content-between" style="background-color: #0f172a;">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-4">
+                    <div class="sp-brand-icon"><i class="bi bi-gear-wide-connected"></i></div>
+                    <div>
+                        <h4 class="mb-0 fw-bold">SparePartsIQ</h4>
+                        <small class="text-secondary">Industrial Forecasting &amp; MRO</small>
+                    </div>
+                </div>
+                <p class="text-light opacity-75 small mb-4">
+                    Intelligent spare parts demand forecasting, safety stock optimization, and procurement control powered by local Python Machine Learning.
+                </p>
+                <div class="border border-secondary border-opacity-50 rounded-3 p-3 small">
+                    <div class="fw-semibold text-info mb-2"><i class="bi bi-shield-check me-1"></i>Demo Role Credentials</div>
+                    <div class="mb-1"><span class="badge bg-primary me-1">Admin</span> <code>admin</code> / <code>Admin@123</code></div>
+                    <div class="mb-1"><span class="badge bg-success me-1">Manager</span> <code>manager</code> / <code>Manager@123</code></div>
+                    <div><span class="badge bg-warning text-dark me-1">Staff</span> <code>staff</code> / <code>Staff@123</code></div>
+                </div>
+            </div>
+            <div class="small text-secondary mt-4">
+                Local ML Pipeline: Moving Avg · Exp. Smoothing · Random Forest · XGBoost · Seasonal Baseline
+            </div>
+        </div>
+        <div class="col-md-7 p-4 p-lg-5">
+            <h4 class="fw-bold mb-1">Operator Sign In</h4>
+            <p class="text-muted small mb-4">Authenticate to access your plant inventory workspace.</p>
+
+            {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} py-2 small">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            {% if form.errors %}
+            <div class="alert alert-danger py-2 small">Invalid username or password. Please verify your credentials.</div>
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label fw-medium">Username</label>
+                    <input type="text" name="username" class="form-control" required autofocus placeholder="Enter username">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-medium">Password</label>
+                    <input type="password" name="password" class="form-control" required placeholder="Enter password">
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <a href="{% url 'accounts:password_reset' %}" class="small text-decoration-none">Forgot password?</a>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                    <i class="bi bi-box-arrow-in-right me-1"></i> Sign In to Workspace
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>
