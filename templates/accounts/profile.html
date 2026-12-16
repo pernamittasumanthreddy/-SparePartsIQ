@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}My Profile — SparePartsIQ{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-0">Operator Profile &amp; Session Security</h4>
+        <div class="text-muted small">Manage contact information, role permissions, and active session status</div>
+    </div>
+    <a href="{% url 'accounts:password_change' %}" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-key me-1"></i> Change Password
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="sp-card">
+            <div class="sp-card-header">
+                <h6 class="sp-card-title">Account Details</h6>
+                <span class="badge badge-soft-info">{{ user.get_role_display }}</span>
+            </div>
+            <div class="p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">First Name</label>
+                            {{ form.first_name }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Last Name</label>
+                            {{ form.last_name }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Email</label>
+                            {{ form.email }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Department</label>
+                            {{ form.department }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Job Title</label>
+                            {{ form.job_title }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Phone</label>
+                            {{ form.phone }}
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary btn-sm px-4">Save Profile</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="sp-card mb-4">
+            <div class="sp-card-header">
+                <h6 class="sp-card-title">Session Metadata</h6>
+            </div>
+            <div class="p-3 small">
+                <div class="d-flex justify-content-between py-1 border-bottom">
+                    <span class="text-muted">Employee ID</span>
+                    <span class="mono fw-semibold">{{ user.employee_id|default:"N/A" }}</span>
+                </div>
+                <div class="d-flex justify-content-between py-1 border-bottom">
+                    <span class="text-muted">Last Login</span>
+                    <span>{{ user.last_login|date:"M d, Y H:i" }}</span>
+                </div>
+                <div class="d-flex justify-content-between py-1 border-bottom">
+                    <span class="text-muted">Last Known IP</span>
+                    <span class="mono">{{ user.last_active_ip|default:"127.0.0.1" }}</span>
+                </div>
+                <div class="d-flex justify-content-between py-1">
+                    <span class="text-muted">Active Plant Sessions</span>
+                    <span class="badge badge-soft-success">{{ active_sessions }} active</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="sp-card">
+            <div class="sp-card-header">
+                <h6 class="sp-card-title">Recent Account Activity</h6>
+            </div>
+            <div class="list-group list-group-flush small">
+                {% for log in recent_logs %}
+                <div class="list-group-item d-flex justify-content-between">
+                    <div>
+                        <div class="fw-semibold">{{ log.action }}</div>
+                        <div class="text-muted">{{ log.object_repr }}</div>
+                    </div>
+                    <span class="text-muted">{{ log.created_at|timesince }} ago</span>
+                </div>
+                {% empty %}
+                <div class="list-group-item text-muted">No recent activity logged.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
