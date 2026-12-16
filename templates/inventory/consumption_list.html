@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Historical Consumption — SparePartsIQ{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h4 class="fw-bold mb-0">Historical Spare Parts Consumption</h4>
+        <div class="text-muted small">Track machine-level part usage for ML demand forecasting</div>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'inventory:consumption_template' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-file-earmark-arrow-down me-1"></i> CSV Template</a>
+        {% if user.can_manage_inventory %}
+        <a href="{% url 'inventory:consumption_import' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-upload me-1"></i> Import CSV / Excel</a>
+        {% endif %}
+        <a href="{% url 'inventory:consumption_create' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i> Log Consumption</a>
+    </div>
+</div>
+
+<div class="sp-card mb-3">
+    <div class="sp-card-header"><h6 class="sp-card-title">Consumption Trend Visualization</h6></div>
+    <div class="p-3"><div class="chart-container" style="height: 220px;"><canvas id="consTrendChart"></canvas></div></div>
+</div>
+
+<div class="sp-card p-3 mb-3">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label small fw-semibold mb-1">Search Part, Machine ID, or Department</label>
+            <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="e.g. CNC-MILL-01, Machining...">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold mb-1">Maintenance Type</label>
+            <select name="maintenance_type" class="form-select form-select-sm">
+                <option value="">All Maintenance Types</option>
+                {% for val, lbl in maintenance_choices %}
+                <option value="{{ val }}" {% if mtype == val %}selected{% endif %}>{{ lbl }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3 d-grid"><button type="submit" class="btn btn-primary btn-sm">Apply Filter</button></div>
+    </form>
+</div>
+
+<div class="sp-card">
+    <div class="table-responsive">
+        <table class="table table-hover table-sm mb-0">
+            <thead>
+                <tr>
+                    <th>Record ID</th>
+                    <th>Date</th>
+                    <th>Spare Part</th>
+                    <th>Qty</th>
+                    <th>Machine ID</th>
+                    <th>Department</th>
+                    <th>Maintenance Type</th>
+                    <th>Recorded By</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rec in page_obj %}
+                <tr>
+                    <td class="mono text-muted">{{ rec.record_id }}</td>
+                    <td class="mono">{{ rec.consumption_date|date:"Y-m-d" }}</td>
+                    <td>
+                        <a href="{% url 'inventory:part_detail' rec.spare_part.pk %}" class="fw-semibold text-decoration-none">{{ rec.spare_part.part_id }}</a>
+                        <span class="text-muted small">{{ rec.spare_part.part_name|truncatechars:28 }}</span>
+                    </td>
+                    <td class="mono fw-bold">{{ rec.quantity_consumed }}</td>
+                    <td class="mono">{{ rec.machine_id }}</td>
+                    <td>{{ rec.department }}</td>
+                    <td><span class="badge badge-soft-slate">{{ rec.get_maintenance_type_display }}</span></td>
+                    <td>{{ rec.recorded_by.username|default:"system" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8" class="text-center py-4 text-muted">No consumption records found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if page_obj.has_other_pages %}
+    <div class="p-3 border-top d-flex justify-content-between align-items-center small">
+        <span class="text-muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        <div class="btn-group btn-group-sm">
+            {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&q={{ q }}&maintenance_type={{ mtype }}" class="btn btn-outline-secondary">Previous</a>{% endif %}
+            {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&q={{ q }}&maintenance_type={{ mtype }}" class="btn btn-outline-secondary">Next</a>{% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script id="consLabels" type="application/json">{{ trend_labels_json|safe }}</script>
+<script id="consValues" type="application/json">{{ trend_values_json|safe }}</script>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const labels = parseJsonScript("consLabels") || [];
+    const values = parseJsonScript("consValues") || [];
+    new Chart(document.getElementById("consTrendChart"), {
+        type: "line",
+        data: {
+            labels: labels,
+            datasets: [{
+                label: "Monthly Units Consumed",
+                data: values,
+                borderColor: "#0284c7",
+                backgroundColor: "rgba(2, 132, 199, 0.12)",
+                fill: true,
+                tension: 0.25
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+    });
+});
+</script>
+{% endblock %}
