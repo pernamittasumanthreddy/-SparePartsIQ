@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}System Settings — SparePartsIQ{% endblock %}
+{% block content %}
+<div class="mb-4">
+    <h4 class="fw-bold mb-0">Industrial System Settings &amp; Audit Trail</h4>
+    <div class="text-muted small">Configure service levels, EOQ cost parameters, and movement classification thresholds</div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="sp-card">
+            <div class="sp-card-header"><h6 class="sp-card-title">Forecasting &amp; Optimization Parameters</h6></div>
+            <div class="p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        {% for field in form %}
+                        <div class="col-md-6">
+                            {% if field.field.widget.input_type == 'checkbox' %}
+                            <div class="form-check mt-3">{{ field }} <label class="form-check-label small fw-semibold">{{ field.label }}</label></div>
+                            {% else %}
+                            <label class="form-label small fw-semibold">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}<div class="form-text small">{{ field.help_text }}</div>{% endif %}
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary btn-sm px-4">Save Configuration</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="sp-card">
+            <div class="sp-card-header"><h6 class="sp-card-title">System Audit Log</h6></div>
+            <div class="list-group list-group-flush small" style="max-height: 480px; overflow-y: auto;">
+                {% for log in recent_audit %}
+                <div class="list-group-item">
+                    <div class="d-flex justify-content-between">
+                        <span class="fw-semibold">{{ log.action }}</span>
+                        <span class="text-muted">{{ log.created_at|date:"M d H:i" }}</span>
+                    </div>
+                    <div class="text-muted">{{ log.module }} · {{ log.object_repr }} · by {{ log.user.username|default:"system" }}</div>
+                    {% if log.details %}<div class="text-secondary mt-1">{{ log.details }}</div>{% endif %}
+                </div>
+                {% empty %}
+                <div class="list-group-item text-muted">No audit events yet.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
