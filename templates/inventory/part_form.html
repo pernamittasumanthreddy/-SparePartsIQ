@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{% if is_edit %}Edit {{ part.part_id }}{% else %}Add Spare Part{% endif %} — SparePartsIQ{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="sp-card">
+            <div class="sp-card-header">
+                <h6 class="sp-card-title">{% if is_edit %}Edit Spare Part: {{ part.part_id }}{% else %}Register New Industrial Spare Part{% endif %}</h6>
+            </div>
+            <div class="p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        {% for field in form %}
+                        <div class="col-md-{% if field.name == 'description' %}12{% else %}6{% endif %}">
+                            <label class="form-label small fw-semibold">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}<div class="form-text small">{{ field.help_text }}</div>{% endif %}
+                            {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors|striptags }}</div>{% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="mt-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary btn-sm px-4">{% if is_edit %}Save Updates{% else %}Create Spare Part{% endif %}</button>
+                        <a href="{% url 'inventory:part_list' %}" class="btn btn-outline-secondary btn-sm">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
