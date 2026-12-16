@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Submit Spare Part Request — SparePartsIQ{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="sp-card">
+            <div class="sp-card-header"><h6 class="sp-card-title">Submit Maintenance Spare Part Request</h6></div>
+            <div class="p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        {% for field in form %}
+                        <div class="col-md-{% if field.name == 'reason' %}12{% else %}6{% endif %}">
+                            <label class="form-label small fw-semibold">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors|striptags }}</div>{% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="mt-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary btn-sm px-4">Submit Request</button>
+                        <a href="{% url 'procurement:request_list' %}" class="btn btn-outline-secondary btn-sm">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
