@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}ML Demand Forecasting Center — SparePartsIQ{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h4 class="fw-bold mb-0">ML Demand Forecasting Engine</h4>
+        <div class="text-muted small">Train &amp; evaluate local Python models (Moving Average, Exponential Smoothing, Random Forest, XGBoost, Seasonal Baseline)</div>
+    </div>
+    <a href="{% url 'forecasting:optimization_list' %}" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-sliders2 me-1"></i> View Reorder Optimization
+    </a>
+</div>
+
+<!-- Batch Execution Panel -->
+<div class="sp-card p-4 mb-4">
+    <h6 class="fw-bold mb-3"><i class="bi bi-cpu text-primary me-2"></i>Run Batch Demand Forecast Across Catalog</h6>
+    <form method="post" class="row g-3 align-items-end">
+        {% csrf_token %}
+        <div class="col-md-5">
+            <label class="form-label small fw-semibold">Forecasting Algorithm</label>
+            <select name="algorithm" class="form-select">
+                {% for val, lbl in algorithm_choices %}
+                <option value="{{ val }}" {% if val == 'BEST_AUTO' %}selected{% endif %}>{{ lbl }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold">Forecast Horizon</label>
+            <select name="horizon_days" class="form-select">
+                <option value="30" {% if default_horizon == 30 %}selected{% endif %}>30 Days (Next Month)</option>
+                <option value="60" {% if default_horizon == 60 %}selected{% endif %}>60 Days (2 Months)</option>
+                <option value="90" {% if default_horizon == 90 %}selected{% endif %}>90 Days (Quarter)</option>
+                <option value="180" {% if default_horizon == 180 %}selected{% endif %}>180 Days (Half-Year)</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-grid">
+            <button type="submit" class="btn btn-primary fw-semibold">
+                <i class="bi bi-play-fill me-1"></i> Execute Local ML Pipeline
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Active Forecasts Table -->
+<div class="sp-card mb-4">
+    <div class="sp-card-header">
+        <h6 class="sp-card-title">Active Part Forecasts</h6>
+        <form method="get" class="d-flex gap-2">
+            <select name="algorithm" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="">All Selected Algorithms</option>
+                {% for val, lbl in algorithm_choices %}
+                    {% if val != 'BEST_AUTO' %}
+                    <option value="{{ val }}" {% if algo_filter == val %}selected{% endif %}>{{ lbl }}</option>
+                    {% endif %}
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover table-sm mb-0">
+            <thead>
+                <tr>
+                    <th>Part ID &amp; Name</th>
+                    <th>Model Selected</th>
+                    <th>Horizon</th>
+                    <th>Predicted Demand</th>
+                    <th>95% Interval</th>
+                    <th>MAE / RMSE</th>
+                    <th>Accuracy</th>
+                    <th>Shortage Risk</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pf in active_forecasts %}
+                <tr>
+                    <td>
+                        <a href="{% url 'forecasting:part_forecast_detail' pf.spare_part.pk %}" class="mono fw-semibold text-decoration-none">{{ pf.spare_part.part_id }}</a>
+                        <div class="small text-muted">{{ pf.spare_part.part_name|truncatechars:30 }}</div>
+                    </td>
+                    <td><span class="badge badge-soft-info">{{ pf.get_algorithm_display }}</span></td>
+                    <td class="mono">{{ pf.horizon_days }}d</td>
+                    <td class="mono fw-bold text-primary">{{ pf.predicted_demand|floatformat:1 }}</td>
+                    <td class="mono small text-muted">{{ pf.confidence_lower|floatformat:0 }} – {{ pf.confidence_upper|floatformat:0 }}</td>
+                    <td class="mono small">{{ pf.mae }} / {{ pf.rmse }}</td>
+                    <td class="mono fw-semibold {% if pf.forecast_accuracy_pct >= 80 %}text-success{% else %}text-warning{% endif %}">{{ pf.forecast_accuracy_pct }}%</td>
+                    <td>
+                        {% if pf.shortage_risk == 'CRITICAL' %}<span class="badge badge-soft-danger">Critical</span>
+                        {% elif pf.shortage_risk == 'HIGH' %}<span class="badge badge-soft-warning">High</span>
+                        {% elif pf.shortage_risk == 'MODERATE' %}<span class="badge badge-soft-info">Moderate</span>
+                        {% else %}<span class="badge badge-soft-success">Low</span>{% endif %}
+                    </td>
+                    <td class="text-end">
+                        <a href="{% url 'forecasting:part_forecast_detail' pf.spare_part.pk %}" class="btn btn-sm btn-outline-primary">Compare 5 Models</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="9" class="text-center py-4 text-muted">No forecasts generated yet. Click "Execute Local ML Pipeline" above.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Recent Runs History -->
+<div class="sp-card">
+    <div class="sp-card-header"><h6 class="sp-card-title">Recent Forecasting Executions</h6></div>
+    <div class="table-responsive">
+        <table class="table table-sm mb-0 small">
+            <thead><tr><th>Run #</th><th>Strategy</th><th>Horizon</th><th>Parts</th><th>Avg Accuracy</th><th>Executed By</th><th>Timestamp</th></tr></thead>
+            <tbody>
+                {% for r in recent_runs %}
+                <tr>
+                    <td class="mono">#{{ r.id }}</td>
+                    <td>{{ r.get_algorithm_display }}</td>
+                    <td class="mono">{{ r.horizon_days }}d</td>
+                    <td class="mono">{{ r.parts_processed }}</td>
+                    <td class="mono fw-semibold">{{ r.avg_accuracy_pct }}%</td>
+                    <td>{{ r.executed_by.username|default:"system" }}</td>
+                    <td>{{ r.created_at|date:"Y-m-d H:i" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
