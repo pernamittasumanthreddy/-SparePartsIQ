@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Delete Spare Part — SparePartsIQ{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="sp-card border-danger">
+            <div class="sp-card-header bg-danger bg-opacity-10">
+                <h6 class="sp-card-title text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>Confirm Spare Part Deletion</h6>
+            </div>
+            <div class="p-4">
+                <p>You are attempting to delete <strong class="mono">{{ part.part_id }}</strong> — <strong>{{ part.part_name }}</strong>.</p>
+                {% if safeguard_reasons %}
+                <div class="alert alert-warning small">
+                    <div class="fw-bold mb-1">Inventory Safeguards Triggered:</div>
+                    <ul class="mb-0">
+                        {% for r in safeguard_reasons %}<li>{{ r }}</li>{% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+                    {% if safeguard_reasons and user.is_admin_role %}
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" name="force_confirm" value="yes" id="forceDel" required>
+                        <label class="form-check-label small text-danger fw-semibold" for="forceDel">
+                            Admin Override: Permanently delete part and its historical records despite active safeguards
+                        </label>
+                    </div>
+                    {% endif %}
+                    <div class="d-flex gap-2">
+                        {% if not safeguard_reasons or user.is_admin_role %}
+                        <button type="submit" class="btn btn-danger btn-sm">Confirm Delete</button>
+                        {% endif %}
+                        <a href="{% url 'inventory:part_detail' part.pk %}" class="btn btn-outline-secondary btn-sm">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
