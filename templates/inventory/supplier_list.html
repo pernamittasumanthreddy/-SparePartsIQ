@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Suppliers — SparePartsIQ{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div><h4 class="fw-bold mb-0">Approved Industrial Suppliers</h4><div class="text-muted small">Lead-time tracking and delivery SLA performance</div></div>
+    {% if user.is_admin_role %}
+    <a href="{% url 'inventory:supplier_create' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i> Add Supplier</a>
+    {% endif %}
+</div>
+<div class="sp-card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Code</th><th>Supplier</th><th>Contact</th><th>Quoted Lead</th><th>Actual Avg Lead</th><th>On-Time SLA</th><th>Catalog SKUs</th><th></th></tr></thead>
+            <tbody>
+                {% for row in supplier_rows %}
+                <tr>
+                    <td class="mono fw-semibold">{{ row.supplier.code }}</td>
+                    <td><div class="fw-semibold">{{ row.supplier.name }}</div><div class="small text-muted">{{ row.supplier.email }}</div></td>
+                    <td>{{ row.supplier.contact_person }}<div class="small text-muted">{{ row.supplier.phone }}</div></td>
+                    <td class="mono">{{ row.supplier.avg_lead_time_days }}d</td>
+                    <td class="mono">{{ row.stats.actual_avg_lead_time }}d</td>
+                    <td>
+                        <span class="badge {% if row.stats.on_time_rate >= 90 %}badge-soft-success{% elif row.stats.on_time_rate >= 75 %}badge-soft-warning{% else %}badge-soft-danger{% endif %}">
+                            {{ row.stats.on_time_rate }}% ({{ row.stats.total_received }} POs)
+                        </span>
+                    </td>
+                    <td class="mono">{{ row.part_count }}</td>
+                    <td class="text-end">{% if user.is_admin_role %}<a href="{% url 'inventory:supplier_edit' row.supplier.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
