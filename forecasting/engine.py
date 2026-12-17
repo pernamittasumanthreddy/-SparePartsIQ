@@ -449,11 +449,11 @@ def _assign_abc_classes(forecasts: list[PartForecast]) -> None:
     cum = 0.0
     to_update = []
     for pf, val in part_values:
+        prev_pct = cum / total_val
         cum += val
-        pct = cum / total_val
-        if pct <= 0.80:
+        if prev_pct < 0.80:
             abc = "A"
-        elif pct <= 0.95:
+        elif prev_pct < 0.95:
             abc = "B"
         else:
             abc = "C"
