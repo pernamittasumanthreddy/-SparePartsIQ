@@ -36,7 +36,12 @@
 
     <div class="col-lg-5">
         <div class="sp-card">
-            <div class="sp-card-header"><h6 class="sp-card-title">System Audit Log</h6></div>
+            <div class="sp-card-header">
+                <h6 class="sp-card-title">System Audit Log</h6>
+                <a href="?export=audit_csv" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-download me-1"></i> Export CSV
+                </a>
+            </div>
             <div class="list-group list-group-flush small" style="max-height: 480px; overflow-y: auto;">
                 {% for log in recent_audit %}
                 <div class="list-group-item">
