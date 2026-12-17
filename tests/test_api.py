@@ -1,6 +1,5 @@
 """Tests for Django REST Framework API endpoints and permissions."""
 import pytest
-from django.urls import reverse
 from rest_framework.test import APIClient
 
 
