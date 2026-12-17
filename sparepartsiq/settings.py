@@ -27,6 +27,7 @@ INSTALLED_APPS = [
     "django.contrib.humanize",
     # Third-party
     "rest_framework",
+    "drf_spectacular",
     "django_filters",
     "corsheaders",
     # Local apps
@@ -155,6 +156,14 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 25,
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "SparePartsIQ API",
+    "DESCRIPTION": "Industrial Spare Parts Demand Forecasting & Inventory Optimization REST API",
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
 }
 
 # Optional Celery configuration

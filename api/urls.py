@@ -1,4 +1,9 @@
 from django.urls import include, path
+from drf_spectacular.views import (
+    SpectacularAPIView,
+    SpectacularRedocView,
+    SpectacularSwaggerView,
+)
 from rest_framework.routers import DefaultRouter
 from . import views
 
@@ -15,6 +20,9 @@ router.register("purchase-orders", views.PurchaseOrderViewSet, basename="purchas
 router.register("requests", views.SparePartRequestViewSet, basename="request")
 
 urlpatterns = [
+    path("schema/", SpectacularAPIView.as_view(), name="schema"),
+    path("docs/", SpectacularSwaggerView.as_view(url_name="api:schema"), name="swagger-ui"),
+    path("redoc/", SpectacularRedocView.as_view(url_name="api:schema"), name="redoc"),
     path("forecasts/run/", views.api_run_forecast, name="run-forecast"),
     path("forecasts/compare/<int:part_pk>/", views.api_compare_algorithms, name="compare-algorithms"),
     path("dashboard-summary/", views.api_dashboard_summary, name="dashboard-summary"),
