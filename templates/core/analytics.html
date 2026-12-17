@@ -10,6 +10,9 @@
     <div class="d-flex gap-2">
         <a href="{% url 'forecasting:optimization_list' %}?export=xlsx" class="btn btn-success btn-sm"><i class="bi bi-file-earmark-excel me-1"></i> Export Excel Report</a>
         <a href="{% url 'inventory:part_list' %}?export=csv" class="btn btn-outline-secondary btn-sm"><i class="bi bi-filetype-csv me-1"></i> Export Catalog CSV</a>
+        {% if user.can_manage_inventory %}
+        <a href="{% url 'core:supplier_scorecard_export' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-truck me-1"></i> Supplier SLA CSV</a>
+        {% endif %}
     </div>
 </div>
 
