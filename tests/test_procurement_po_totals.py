@@ -28,3 +28,8 @@ def test_po_auto_fields_and_total_amount(sample_catalog, manager_user):
     )
 
     assert po.total_amount == Decimal("122.00")
+
+
+def test_procurement_po_totals_module_docstring():
+    """Ensure test module includes a descriptive docstring."""
+    assert __doc__ is not None and len(__doc__.strip()) > 10
