@@ -18,3 +18,8 @@ def test_analytics_view_context(client, manager_user, sample_catalog):
 
     dept_chart = json.loads(resp.context["dept_chart_json"])
     assert "Machining" in dept_chart["labels"]
+
+
+def test_core_analytics_abc_module_docstring():
+    """Ensure test module includes a descriptive docstring."""
+    assert __doc__ is not None and len(__doc__.strip()) > 10
