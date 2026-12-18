@@ -1,5 +1,7 @@
 """Unit tests for AuditLog ordering and formatting."""
+import datetime
 import pytest
+from django.utils import timezone
 from accounts.models import AuditLog
 
 
@@ -10,6 +12,9 @@ def test_audit_log_ordering_and_system_user_fallback(staff_user):
         action="BATCH_FORECAST",
         module="Forecasting",
         object_repr="Run #1",
+    )
+    AuditLog.objects.filter(pk=first.pk).update(
+        created_at=timezone.now() - datetime.timedelta(minutes=1)
     )
     second = AuditLog.objects.create(
         user=staff_user,
