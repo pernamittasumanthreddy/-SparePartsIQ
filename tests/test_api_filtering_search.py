@@ -19,3 +19,8 @@ def test_api_parts_and_consumption_search_filters(staff_user, sample_catalog):
     resp_cons = client.get("/api/v1/consumption/?maintenance_type=PREVENTIVE")
     assert resp_cons.status_code == 200
     assert resp_cons.data["count"] == 14
+
+
+def test_api_filtering_search_module_docstring():
+    """Ensure test module includes a descriptive docstring."""
+    assert __doc__ is not None and len(__doc__.strip()) > 10
