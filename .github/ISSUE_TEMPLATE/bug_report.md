@@ -8,3 +8,6 @@ about: Report a defect in SparePartsIQ
 2.
 
 ## Expected vs Actual Behavior
+
+---
+*Maintained as part of SparePartsIQ documentation.*
