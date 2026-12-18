@@ -48,3 +48,8 @@ def test_build_monthly_series_gap_filling(sample_catalog, staff_user):
     series = build_monthly_series(part)
     assert len(series) == 4
     assert list(series.values) == [5.0, 0.0, 0.0, 8.0]
+
+
+def test_forecasting_series_builder_module_docstring():
+    """Ensure test module includes a descriptive docstring."""
+    assert __doc__ is not None and len(__doc__.strip()) > 10
