@@ -16,3 +16,9 @@ def test_get_request_sla_deadline(sample_catalog, staff_user):
     )
     deadline = get_request_sla_deadline(req)
     assert deadline - req.created_at == datetime.timedelta(hours=2)
+
+
+def test_procurement_urgency_sla_module_doc():
+    """Verify helper module defines a module docstring."""
+    import procurement.urgency as mod
+    assert mod.__doc__ is not None and len(mod.__doc__.strip()) > 10
