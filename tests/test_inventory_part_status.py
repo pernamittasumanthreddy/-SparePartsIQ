@@ -27,3 +27,8 @@ def test_spare_part_stock_status_and_label(
     assert part.stock_status == expected_status
     assert part.stock_status_label == expected_label
     assert part.stock_value == Decimal(current) * Decimal("12.50")
+
+
+def test_inventory_part_status_module_docstring():
+    """Ensure test module includes a descriptive docstring."""
+    assert __doc__ is not None and len(__doc__.strip()) > 10
