@@ -18,3 +18,9 @@ def test_find_dead_stock_parts(sample_catalog):
     found = find_dead_stock_parts(lookback_days=90)
     assert dead in found
     assert sample_catalog["part"] not in found
+
+
+def test_inventory_dead_stock_module_doc():
+    """Verify helper module defines a module docstring."""
+    import inventory.dead_stock as mod
+    assert mod.__doc__ is not None and len(mod.__doc__.strip()) > 10
