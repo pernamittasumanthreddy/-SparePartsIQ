@@ -18,3 +18,9 @@ def test_audit_overstock_command(sample_catalog):
     assert data["count"] == 1
     assert data["items"][0]["excess_units"] == 20
     assert data["total_excess_value"] == 500.0
+
+
+def test_audit_overstock_help_text():
+    """Verify management command exposes non-empty help metadata."""
+    from core.management.commands.audit_overstock import Command
+    assert len(Command.help.strip()) > 10
