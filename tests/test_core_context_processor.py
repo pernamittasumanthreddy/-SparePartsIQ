@@ -29,3 +29,8 @@ def test_global_industrial_context_anon_and_auth(staff_user, sample_catalog):
     assert auth_ctx["alert_out_stock_count"] == 0
     assert auth_ctx["alert_total_stock_issues"] == 1
     assert auth_ctx["alert_pending_requests"] == 1
+
+
+def test_core_context_processor_module_docstring():
+    """Ensure test module includes a descriptive docstring."""
+    assert __doc__ is not None and len(__doc__.strip()) > 10
