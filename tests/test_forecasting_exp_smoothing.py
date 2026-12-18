@@ -15,3 +15,8 @@ def test_holt_winters_fallback_and_exp_smoothing():
     assert len(preds) == 4
     assert all(v >= 0.0 for v in preds)
     assert "engine" in meta or "method" in meta
+
+
+def test_forecasting_exp_smoothing_module_docstring():
+    """Ensure test module includes a descriptive docstring."""
+    assert __doc__ is not None and len(__doc__.strip()) > 10
