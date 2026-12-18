@@ -14,3 +14,8 @@ def test_async_run_batch_forecast_moving_average(admin_user, sample_catalog):
     assert result["parts_processed"] == 1
     assert "run_id" in result
     assert 0.0 <= result["avg_accuracy"] <= 100.0
+
+
+def test_forecasting_celery_task_module_docstring():
+    """Ensure test module includes a descriptive docstring."""
+    assert __doc__ is not None and len(__doc__.strip()) > 10
