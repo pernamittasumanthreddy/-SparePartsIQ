@@ -14,3 +14,9 @@ def test_export_audit_digest_command(staff_user):
     data = json.loads(out.getvalue())
     assert data["count"] == 1
     assert data["entries"][0]["action"] == "LOGIN"
+
+
+def test_export_audit_digest_help_text():
+    """Verify management command exposes non-empty help metadata."""
+    from core.management.commands.export_audit_digest import Command
+    assert len(Command.help.strip()) > 10
