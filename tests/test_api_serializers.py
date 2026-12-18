@@ -40,3 +40,8 @@ def test_consumption_and_request_serializer_validation(sample_catalog):
     )
     assert not bad_req.is_valid()
     assert "quantity_requested" in bad_req.errors
+
+
+def test_api_serializers_validation_module_docstring():
+    """Ensure test module includes a descriptive docstring."""
+    assert __doc__ is not None and len(__doc__.strip()) > 10
