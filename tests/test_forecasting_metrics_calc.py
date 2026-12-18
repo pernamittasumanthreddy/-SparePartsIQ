@@ -19,3 +19,8 @@ def test_compute_metrics_perfect_and_zero_actuals():
     assert noisy["mae"] == 2.0
     assert noisy["rmse"] == 2.0
     assert 0.0 <= noisy["accuracy"] <= 100.0
+
+
+def test_forecasting_metrics_calc_module_docstring():
+    """Ensure test module includes a descriptive docstring."""
+    assert __doc__ is not None and len(__doc__.strip()) > 10
