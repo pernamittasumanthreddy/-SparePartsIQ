@@ -14,3 +14,6 @@ SparePartsIQ enforces three industrial roles defined in `accounts.models.User.Ro
 | Submit Maintenance Part Requests | Yes | Yes | Yes |
 | Approve / Issue / Reject Requests | Yes | Yes | No |
 | Manage Users & System Settings | Yes | No | No |
+
+---
+*Maintained as part of SparePartsIQ documentation.*
