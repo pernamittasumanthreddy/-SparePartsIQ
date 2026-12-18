@@ -13,3 +13,9 @@ def test_warehouse_valuation_snapshot_command(sample_catalog):
     assert len(data["warehouses"]) == 1
     assert data["warehouses"][0]["units"] == 12
     assert data["warehouses"][0]["valuation"] == 300.0
+
+
+def test_warehouse_valuation_snapshot_help_text():
+    """Verify management command exposes non-empty help metadata."""
+    from core.management.commands.warehouse_valuation_snapshot import Command
+    assert len(Command.help.strip()) > 10
