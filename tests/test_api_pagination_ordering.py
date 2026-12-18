@@ -21,3 +21,8 @@ def test_api_parts_ordering_and_pagination(staff_user, sample_catalog):
     assert resp.status_code == 200
     assert resp.data["count"] == 2
     assert resp.data["results"][0]["part_id"] == "PRT-TEST-02"
+
+
+def test_api_pagination_ordering_module_docstring():
+    """Ensure test module includes a descriptive docstring."""
+    assert __doc__ is not None and len(__doc__.strip()) > 10
