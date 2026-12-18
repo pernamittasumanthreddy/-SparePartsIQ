@@ -28,3 +28,8 @@ def test_api_request_scoping_by_role(staff_user, manager_user, sample_catalog):
     mgr_resp = client.get("/api/v1/requests/")
     assert mgr_resp.status_code == 200
     assert mgr_resp.data["count"] == 2
+
+
+def test_api_request_scoping_module_docstring():
+    """Ensure test module includes a descriptive docstring."""
+    assert __doc__ is not None and len(__doc__.strip()) > 10
