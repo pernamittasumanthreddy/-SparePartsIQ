@@ -44,3 +44,8 @@ def test_user_str_representation():
         role=User.Role.MANAGER,
     )
     assert str(user_named) == "Asha Verma (Inventory Manager)"
+
+
+def test_accounts_user_model_module_docstring():
+    """Ensure test module includes a descriptive docstring."""
+    assert __doc__ is not None and len(__doc__.strip()) > 10
