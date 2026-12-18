@@ -25,3 +25,8 @@ def test_dashboard_kpi_and_charts_payload(client, manager_user, sample_catalog):
         "inventory_value",
         "shortage_risk",
     }
+
+
+def test_core_dashboard_kpis_module_docstring():
+    """Ensure test module includes a descriptive docstring."""
+    assert __doc__ is not None and len(__doc__.strip()) > 10
