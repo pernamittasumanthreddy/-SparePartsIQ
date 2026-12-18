@@ -20,3 +20,9 @@ def test_check_overdue_pos_command(sample_catalog, manager_user):
     call_command("check_overdue_pos", "--json", stdout=out)
     data = json.loads(out.getvalue())
     assert data["overdue_count"] == 1
+
+
+def test_check_overdue_pos_help_text():
+    """Verify management command exposes non-empty help metadata."""
+    from core.management.commands.check_overdue_pos import Command
+    assert len(Command.help.strip()) > 10
