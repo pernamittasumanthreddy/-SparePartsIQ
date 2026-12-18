@@ -7,3 +7,6 @@ Receiving a PO atomically increments `SparePart.current_stock`, records `StockMo
 ## Maintenance Spare Part Request Lifecycle
 `PENDING` -> `APPROVED` -> `ISSUED` (or `REJECTED`).
 Issuing a request deducts `SparePart.current_stock`, logs `StockMovement(movement_type="CONSUMPTION")`, and creates a `ConsumptionRecord`.
+
+---
+*Maintained as part of SparePartsIQ documentation.*
