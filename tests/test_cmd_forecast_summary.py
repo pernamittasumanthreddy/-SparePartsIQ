@@ -21,3 +21,9 @@ def test_forecast_risk_summary_command(sample_catalog, admin_user):
     data = json.loads(out.getvalue())
     assert data["HIGH"] == 1
     assert data["CRITICAL"] == 0
+
+
+def test_forecast_risk_summary_help_text():
+    """Verify management command exposes non-empty help metadata."""
+    from core.management.commands.forecast_risk_summary import Command
+    assert len(Command.help.strip()) > 10
