@@ -21,3 +21,8 @@ def test_category_ordering_and_str():
     c_brg = Category.objects.create(code="BRG", name="Bearings")
     assert str(c_brg) == "Bearings"
     assert [c.name for c in Category.objects.all()] == ["Bearings", "Valves"]
+
+
+def test_inventory_warehouse_model_module_docstring():
+    """Ensure test module includes a descriptive docstring."""
+    assert __doc__ is not None and len(__doc__.strip()) > 10
