@@ -18,3 +18,8 @@ def test_create_feature_row_lags_and_cyclical_months():
     assert row["rolling_mean_3"] == 10.0
     assert row["rolling_mean_6"] == 7.0
     assert row["trend_idx"] == 6.0
+
+
+def test_forecasting_feature_rows_module_docstring():
+    """Ensure test module includes a descriptive docstring."""
+    assert __doc__ is not None and len(__doc__.strip()) > 10
