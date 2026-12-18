@@ -32,3 +32,8 @@ def test_import_default_imputes_and_skips_duplicates(sample_catalog, manager_use
     assert res["imported_count"] == 1
     assert res["duplicate_count"] == 1
     assert len(res["warnings"]) == 1
+
+
+def test_inventory_import_strict_module_docstring():
+    """Ensure test module includes a descriptive docstring."""
+    assert __doc__ is not None and len(__doc__.strip()) > 10
