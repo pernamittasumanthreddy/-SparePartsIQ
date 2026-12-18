@@ -19,3 +19,9 @@ def test_validate_stock_bounds():
         validate_stock_bounds(60, 50)
     with pytest.raises(ValidationError):
         validate_stock_bounds(-1, 10)
+
+
+def test_inventory_sku_validators_module_doc():
+    """Verify helper module defines a module docstring."""
+    import inventory.validators as mod
+    assert mod.__doc__ is not None and len(mod.__doc__.strip()) > 10
