@@ -10,3 +10,9 @@ def test_compute_monthly_seasonality_indices():
     indices = compute_monthly_seasonality_indices(series)
     assert len(indices) == 12
     assert indices[6] > indices[1]
+
+
+def test_forecasting_seasonality_index_module_doc():
+    """Verify helper module defines a module docstring."""
+    import forecasting.seasonality as mod
+    assert mod.__doc__ is not None and len(mod.__doc__.strip()) > 10
