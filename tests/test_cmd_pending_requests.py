@@ -20,3 +20,9 @@ def test_list_pending_requests_command(sample_catalog, staff_user):
     data = json.loads(out.getvalue())
     assert data["count"] == 1
     assert data["requests"][0]["urgency"] == "URGENT"
+
+
+def test_list_pending_requests_help_text():
+    """Verify management command exposes non-empty help metadata."""
+    from core.management.commands.list_pending_requests import Command
+    assert len(Command.help.strip()) > 10
