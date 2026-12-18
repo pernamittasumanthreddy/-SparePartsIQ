@@ -38,3 +38,8 @@ def test_supplier_delivery_stats_without_and_with_history(manager_user):
     assert stats["on_time_count"] == 1
     assert stats["on_time_rate"] == 50.0
     assert stats["actual_avg_lead_time"] == 5.0
+
+
+def test_inventory_supplier_stats_module_docstring():
+    """Ensure test module includes a descriptive docstring."""
+    assert __doc__ is not None and len(__doc__.strip()) > 10
