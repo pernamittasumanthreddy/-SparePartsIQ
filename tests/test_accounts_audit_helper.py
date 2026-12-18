@@ -18,3 +18,9 @@ def test_record_audit_event_with_forwarded_ip(staff_user):
         request=req,
     )
     assert entry.ip_address == "10.20.30.40"
+
+
+def test_accounts_audit_helper_module_doc():
+    """Verify helper module defines a module docstring."""
+    import accounts.audit as mod
+    assert mod.__doc__ is not None and len(mod.__doc__.strip()) > 10
