@@ -21,3 +21,9 @@ def test_grade_supplier_sla(sample_catalog, manager_user):
     res = grade_supplier_sla(sup)
     assert res["grade"] == "D"
     assert res["lead_time_drift_days"] == 4.0
+
+
+def test_procurement_sla_metrics_module_doc():
+    """Verify helper module defines a module docstring."""
+    import procurement.sla as mod
+    assert mod.__doc__ is not None and len(mod.__doc__.strip()) > 10
