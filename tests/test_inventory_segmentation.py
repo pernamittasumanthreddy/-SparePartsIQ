@@ -15,3 +15,9 @@ def test_compute_pareto_abc():
     assert classes["P2"] == "B"
     assert classes["P3"] == "C"
     assert compute_pareto_abc({}) == {}
+
+
+def test_inventory_abc_helper_module_doc():
+    """Verify helper module defines a module docstring."""
+    import inventory.segmentation as mod
+    assert mod.__doc__ is not None and len(mod.__doc__.strip()) > 10
