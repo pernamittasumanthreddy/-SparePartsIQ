@@ -32,3 +32,8 @@ from django.urls import reverse
 def test_named_urls_reverse_cleanly(url_name, kwargs):
     resolved = reverse(url_name, kwargs=kwargs)
     assert resolved.startswith("/")
+
+
+def test_core_urls_resolution_module_docstring():
+    """Ensure test module includes a descriptive docstring."""
+    assert __doc__ is not None and len(__doc__.strip()) > 10
