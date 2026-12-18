@@ -36,3 +36,8 @@ def test_delete_safeguard_reasons(sample_catalog, staff_user, manager_user):
     po.save()
 
     assert part.delete_safeguard_reasons() == []
+
+
+def test_inventory_delete_safeguards_module_docstring():
+    """Ensure test module includes a descriptive docstring."""
+    assert __doc__ is not None and len(__doc__.strip()) > 10
