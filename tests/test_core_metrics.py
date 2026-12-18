@@ -11,3 +11,9 @@ def test_compute_inventory_kpis(sample_catalog):
     assert kpis["total_value"] == 300.0
     assert kpis["low_stock_items"] == 1
     assert kpis["out_of_stock_items"] == 0
+
+
+def test_core_kpi_snapshot_module_doc():
+    """Verify helper module defines a module docstring."""
+    import core.metrics as mod
+    assert mod.__doc__ is not None and len(mod.__doc__.strip()) > 10
