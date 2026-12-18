@@ -32,3 +32,8 @@ def test_po_is_overdue_by_status(sample_catalog, manager_user):
         created_by=manager_user,
     )
     assert po_on_time.is_overdue is False
+
+
+def test_procurement_po_overdue_module_docstring():
+    """Ensure test module includes a descriptive docstring."""
+    assert __doc__ is not None and len(__doc__.strip()) > 10
