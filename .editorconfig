@@ -13,3 +13,6 @@ indent_size = 4
 [*.{html,css,js,yml,yaml,json}]
 indent_style = space
 indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
