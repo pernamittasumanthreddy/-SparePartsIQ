@@ -9,3 +9,6 @@ All notable changes to SparePartsIQ are documented in this file.
 - Local 5-algorithm ML forecasting engine (`MOVING_AVG`, `EXP_SMOOTHING`, `RANDOM_FOREST`, `XGBOOST`, `SEASONAL_BASELINE`).
 - Purchase Order and Maintenance Spare Part Request workflows with stock ledger updates.
 - Django REST Framework v1 API and Docker Compose stack.
+
+---
+*Maintained as part of SparePartsIQ documentation.*
