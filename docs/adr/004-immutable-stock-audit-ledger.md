@@ -8,3 +8,6 @@ Inventory discrepancies during plant audits require full traceability of every s
 
 ## Decision
 Record every stock receipt, issuance, consumption, and adjustment in `StockMovement` with `balance_after` inside `transaction.atomic()` blocks alongside `AuditLog`.
+
+---
+*Maintained as part of SparePartsIQ documentation.*
