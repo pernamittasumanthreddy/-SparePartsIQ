@@ -19,3 +19,8 @@ def test_consumption_record_auto_id_and_str(sample_catalog, staff_user):
     assert rec.record_id.startswith("CSM-")
     assert part.part_id in str(rec)
     assert "x4" in str(rec)
+
+
+def test_inventory_consumption_model_module_docstring():
+    """Ensure test module includes a descriptive docstring."""
+    assert __doc__ is not None and len(__doc__.strip()) > 10
