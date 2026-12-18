@@ -24,3 +24,9 @@ def test_prune_inactive_forecasts_dry_run_and_execute(sample_catalog, admin_user
     call_command("prune_inactive_forecasts", stdout=real)
     assert PartForecast.objects.filter(is_active=True).count() == 1
     assert PartForecast.objects.filter(is_active=False).count() == 0
+
+
+def test_prune_inactive_forecasts_help_text():
+    """Verify management command exposes non-empty help metadata."""
+    from core.management.commands.prune_inactive_forecasts import Command
+    assert len(Command.help.strip()) > 10
