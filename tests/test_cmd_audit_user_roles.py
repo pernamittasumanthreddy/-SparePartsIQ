@@ -14,3 +14,9 @@ def test_audit_user_roles_command(admin_user, manager_user, staff_user):
     assert data["by_role"]["ADMIN"] == 1
     assert data["by_role"]["MANAGER"] == 1
     assert data["by_role"]["STAFF"] == 1
+
+
+def test_audit_user_roles_help_text():
+    """Verify management command exposes non-empty help metadata."""
+    from core.management.commands.audit_user_roles import Command
+    assert len(Command.help.strip()) > 10
