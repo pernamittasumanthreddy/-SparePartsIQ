@@ -17,3 +17,6 @@ docker-up:
 
 docker-down:
 	docker compose down
+
+lint:
+	ruff check .
