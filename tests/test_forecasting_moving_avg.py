@@ -16,3 +16,8 @@ def test_moving_average_and_seasonal_baseline():
     assert len(sb_preds) == 3
     assert all(v >= 0.0 for v in sb_preds)
     assert "recent_level" in sb_meta
+
+
+def test_forecasting_moving_avg_module_docstring():
+    """Ensure test module includes a descriptive docstring."""
+    assert __doc__ is not None and len(__doc__.strip()) > 10
