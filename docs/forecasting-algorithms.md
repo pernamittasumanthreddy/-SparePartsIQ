@@ -10,3 +10,6 @@ All models in `forecasting/engine.py` execute locally with zero external AI API 
 
 ## Validation Metrics
 Walk-forward holdout validation reports **MAE**, **RMSE**, **MAPE**, **R²**, and bounded **Forecast Accuracy %**. `BEST_AUTO` selects the candidate with lowest validation RMSE.
+
+---
+*Maintained as part of SparePartsIQ documentation.*
