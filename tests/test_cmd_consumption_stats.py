@@ -13,3 +13,9 @@ def test_consumption_summary_command(sample_catalog):
     assert len(data["breakdown"]) == 1
     assert data["breakdown"][0]["maintenance_type"] == "PREVENTIVE"
     assert data["breakdown"][0]["records"] == 14
+
+
+def test_consumption_summary_help_text():
+    """Verify management command exposes non-empty help metadata."""
+    from core.management.commands.consumption_summary import Command
+    assert len(Command.help.strip()) > 10
