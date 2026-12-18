@@ -24,3 +24,8 @@ def test_api_purchase_order_rbac_and_items(staff_user, manager_user, sample_cata
     assert resp.status_code == 200
     assert resp.data["count"] == 1
     assert len(resp.data["results"][0]["items"]) == 1
+
+
+def test_api_po_permissions_module_docstring():
+    """Ensure test module includes a descriptive docstring."""
+    assert __doc__ is not None and len(__doc__.strip()) > 10
