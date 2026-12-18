@@ -61,3 +61,8 @@ def test_role_required_mixin_behavior(staff_user, admin_user):
     resp = view(admin_req)
     assert resp.status_code == 200
     assert resp.content == b"admin-ok"
+
+
+def test_accounts_decorators_module_docstring():
+    """Ensure test module includes a descriptive docstring."""
+    assert __doc__ is not None and len(__doc__.strip()) > 10
