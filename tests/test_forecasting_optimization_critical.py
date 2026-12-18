@@ -25,3 +25,8 @@ def test_critical_safety_stock_and_pending_po_offset(sample_catalog):
     assert opt_no_po["recommended_order_qty"] > 0
     assert opt_with_po["recommended_order_qty"] == 0
     assert opt_with_po["shortage_risk"] == "CRITICAL"
+
+
+def test_forecasting_optimization_critical_module_docstring():
+    """Ensure test module includes a descriptive docstring."""
+    assert __doc__ is not None and len(__doc__.strip()) > 10
