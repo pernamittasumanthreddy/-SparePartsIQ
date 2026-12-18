@@ -13,3 +13,9 @@ def test_verify_system_integrity_command(sample_catalog):
     assert data["settings_initialized"] is True
     assert data["parts_without_warehouse"] == 0
     assert data["parts_without_supplier"] == 0
+
+
+def test_verify_system_integrity_help_text():
+    """Verify management command exposes non-empty help metadata."""
+    from core.management.commands.verify_system_integrity import Command
+    assert len(Command.help.strip()) > 10
