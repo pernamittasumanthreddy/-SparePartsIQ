@@ -29,3 +29,8 @@ def test_spare_part_request_reject_does_not_change_stock(client, sample_catalog,
     assert req.status == SparePartRequest.Status.REJECTED
     assert req.reviewed_by == manager_user
     assert part.current_stock == initial_stock
+
+
+def test_procurement_request_lifecycle_module_docstring():
+    """Ensure test module includes a descriptive docstring."""
+    assert __doc__ is not None and len(__doc__.strip()) > 10
