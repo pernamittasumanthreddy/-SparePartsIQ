@@ -22,3 +22,8 @@ def test_movement_classification(sample_catalog, monthly_vals, expected_class):
     daily = float(series.mean()) / 30.0
     opt = compute_optimization_metrics(sample_catalog["part"], series, daily, sys_settings)
     assert opt["movement_class"] == expected_class
+
+
+def test_forecasting_movement_class_module_docstring():
+    """Ensure test module includes a descriptive docstring."""
+    assert __doc__ is not None and len(__doc__.strip()) > 10
