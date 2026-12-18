@@ -9,3 +9,6 @@ python manage.py dumpdata --natural-foreign --natural-primary -e contenttypes -e
 ```bash
 docker compose exec db pg_dump -U sparepartsiq_user sparepartsiq > sparepartsiq_backup.sql
 ```
+
+---
+*Maintained as part of SparePartsIQ documentation.*
