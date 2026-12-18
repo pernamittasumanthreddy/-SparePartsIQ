@@ -17,3 +17,8 @@ def test_profile_and_admin_only_account_views(client, staff_user, manager_user, 
     assert client.get(reverse("accounts:user_list")).status_code == 200
     assert client.get(reverse("accounts:user_create")).status_code == 200
     assert client.get(reverse("accounts:system_settings")).status_code == 200
+
+
+def test_accounts_profile_views_module_docstring():
+    """Ensure test module includes a descriptive docstring."""
+    assert __doc__ is not None and len(__doc__.strip()) > 10
