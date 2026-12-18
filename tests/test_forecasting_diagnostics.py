@@ -12,3 +12,9 @@ def test_grade_forecast_accuracy():
 def test_relative_interval_width():
     assert relative_interval_width(100.0, 80.0, 120.0) == 0.4
     assert relative_interval_width(0.0, 0.0, 5.0) == 0.0
+
+
+def test_forecasting_accuracy_grading_module_doc():
+    """Verify helper module defines a module docstring."""
+    import forecasting.diagnostics as mod
+    assert mod.__doc__ is not None and len(mod.__doc__.strip()) > 10
