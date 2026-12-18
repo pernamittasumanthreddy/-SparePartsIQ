@@ -23,3 +23,8 @@ def test_system_settings_default_values_and_str():
     assert settings.fast_moving_monthly_threshold == 15
     assert settings.slow_moving_monthly_threshold == 3
     assert settings.plant_code in str(settings)
+
+
+def test_accounts_system_settings_module_docstring():
+    """Ensure test module includes a descriptive docstring."""
+    assert __doc__ is not None and len(__doc__.strip()) > 10
