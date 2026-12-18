@@ -24,3 +24,8 @@ def test_part_list_filters_and_csv_export(client, staff_user, sample_catalog):
     r_csv = client.get(url, {"export": "csv"})
     assert r_csv.status_code == 200
     assert r_csv["Content-Type"] == "text/csv"
+
+
+def test_inventory_part_filters_module_docstring():
+    """Ensure test module includes a descriptive docstring."""
+    assert __doc__ is not None and len(__doc__.strip()) > 10
