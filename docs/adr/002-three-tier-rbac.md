@@ -8,3 +8,6 @@ Plant maintenance technicians need fast access to log consumption and submit req
 
 ## Decision
 Extend `AbstractUser` with an explicit `role` field (`ADMIN`, `MANAGER`, `STAFF`) enforced consistently via `role_required`, `RoleRequiredMixin`, and DRF permission classes.
+
+---
+*Maintained as part of SparePartsIQ documentation.*
