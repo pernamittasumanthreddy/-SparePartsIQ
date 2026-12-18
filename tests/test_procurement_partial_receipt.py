@@ -36,3 +36,8 @@ def test_po_receive_remaining_quantity(client, sample_catalog, manager_user):
     assert StockMovement.objects.filter(
         spare_part=part, movement_type=StockMovement.MovementType.PO_RECEIPT, quantity_change=6
     ).exists()
+
+
+def test_procurement_partial_receipt_module_docstring():
+    """Ensure test module includes a descriptive docstring."""
+    assert __doc__ is not None and len(__doc__.strip()) > 10
