@@ -12,3 +12,9 @@ def test_supplier_sla_report_command(sample_catalog):
     data = json.loads(out.getvalue())
     assert len(data["suppliers"]) == 1
     assert data["suppliers"][0]["code"] == sample_catalog["supplier"].code
+
+
+def test_supplier_sla_report_help_text():
+    """Verify management command exposes non-empty help metadata."""
+    from core.management.commands.supplier_sla_report import Command
+    assert len(Command.help.strip()) > 10
