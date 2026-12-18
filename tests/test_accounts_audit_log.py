@@ -24,3 +24,8 @@ def test_audit_log_ordering_and_system_user_fallback(staff_user):
     logs = list(AuditLog.objects.all())
     assert logs[0].pk == second.pk
     assert logs[1].pk == first.pk
+
+
+def test_accounts_audit_log_module_docstring():
+    """Ensure test module includes a descriptive docstring."""
+    assert __doc__ is not None and len(__doc__.strip()) > 10
