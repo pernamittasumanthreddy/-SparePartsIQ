@@ -23,3 +23,8 @@ def test_generate_sample_consumption_csv(sample_catalog):
     body = resp.content.decode("utf-8")
     assert "part_id,consumption_date,quantity_consumed" in body
     assert sample_catalog["part"].part_id in body
+
+
+def test_inventory_export_csv_module_docstring():
+    """Ensure test module includes a descriptive docstring."""
+    assert __doc__ is not None and len(__doc__.strip()) > 10
