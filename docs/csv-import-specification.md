@@ -8,3 +8,6 @@ Handled by `inventory.services.import_consumption_file`:
 - **Missing Value Strategies**:
   - `default`: Imputes `GENERAL-ASSET`, `Maintenance`, and `PREVENTIVE` when optional fields are blank.
   - `strict`: Rejects rows missing `machine_id`, `department`, or `maintenance_type`.
+
+---
+*Maintained as part of SparePartsIQ documentation.*
