@@ -26,3 +26,8 @@ def test_stock_movement_formatting_and_ordering(sample_catalog, staff_user):
     ordered = list(StockMovement.objects.filter(spare_part=part))
     assert ordered[0].pk == m2.pk
     assert ordered[1].pk == m1.pk
+
+
+def test_inventory_stock_movements_module_docstring():
+    """Ensure test module includes a descriptive docstring."""
+    assert __doc__ is not None and len(__doc__.strip()) > 10
