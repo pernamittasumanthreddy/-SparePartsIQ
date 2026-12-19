@@ -1,10 +1,11 @@
 from django.urls import path
-from . import views
+from . import alert_views, views
 
 app_name = "inventory"
 
 urlpatterns = [
     path("parts/", views.part_list_view, name="part_list"),
+    path("alerts/low-stock.json", alert_views.low_stock_json_feed_view, name="low_stock_json"),
     path("parts/new/", views.part_create_view, name="part_create"),
     path("parts/<int:pk>/", views.part_detail_view, name="part_detail"),
     path("parts/<int:pk>/edit/", views.part_edit_view, name="part_edit"),
