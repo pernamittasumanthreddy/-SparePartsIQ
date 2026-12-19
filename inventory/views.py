@@ -1,4 +1,5 @@
 """Views for Spare Parts CRUD, Warehouses, Suppliers, Categories, and Historical Consumption."""
+import csv
 import json
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -6,6 +7,7 @@ from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import F, Q, Sum
 from django.db.models.functions import TruncMonth
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 
 from accounts.decorators import role_required
@@ -77,6 +79,24 @@ def part_detail_view(request, pk):
     part = get_object_or_404(
         SparePart.objects.select_related("category", "supplier", "warehouse"), pk=pk
     )
+    if request.GET.get("export") == "movements_csv":
+        response = HttpResponse(content_type="text/csv")
+        response["Content-Disposition"] = f'attachment; filename="{part.part_id}_stock_movements.csv"'
+        writer = csv.writer(response)
+        writer.writerow(["Timestamp", "Part ID", "Movement Type", "Qty Change", "Balance After", "Reference", "Notes", "User"])
+        for m in part.stock_movements.select_related("created_by").all():
+            writer.writerow([
+                m.created_at.isoformat(),
+                part.part_id,
+                m.get_movement_type_display(),
+                m.quantity_change,
+                m.balance_after,
+                m.reference,
+                m.notes,
+                m.created_by.username if m.created_by else "system",
+            ])
+        return response
+
     movements = part.stock_movements.select_related("created_by")[:30]
     consumptions = part.consumption_records.select_related("recorded_by")[:25]
     active_forecast = part.active_forecast

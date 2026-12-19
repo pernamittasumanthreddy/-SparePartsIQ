@@ -1,7 +1,9 @@
 """Authentication, profile, session management, user administration, and system settings views."""
+import csv
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
+from django.http import HttpResponse
 from django.contrib.auth.views import (
     LoginView,
     PasswordChangeView,
@@ -209,6 +211,23 @@ def user_edit_view(request, pk):
 @login_required
 @role_required(User.Role.ADMIN)
 def system_settings_view(request):
+    if request.GET.get("export") == "audit_csv":
+        response = HttpResponse(content_type="text/csv")
+        response["Content-Disposition"] = 'attachment; filename="sparepartsiq_audit_log.csv"'
+        writer = csv.writer(response)
+        writer.writerow(["Timestamp", "User", "Module", "Action", "Object", "Details", "IP Address"])
+        for log in AuditLog.objects.select_related("user").all():
+            writer.writerow([
+                log.created_at.isoformat(),
+                log.user.username if log.user else "system",
+                log.module,
+                log.action,
+                log.object_repr,
+                log.details,
+                log.ip_address or "",
+            ])
+        return response
+
     settings_obj = SystemSettings.get_solo()
     if request.method == "POST":
         form = SystemSettingsForm(request.POST, instance=settings_obj)
