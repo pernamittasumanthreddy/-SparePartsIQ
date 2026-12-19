@@ -1,5 +1,5 @@
 from django.urls import path
-from . import views
+from . import views, warehouse_metrics
 
 app_name = "inventory"
 
@@ -14,6 +14,7 @@ urlpatterns = [
     path("consumption/import/", views.consumption_import_view, name="consumption_import"),
     path("consumption/template/", views.download_consumption_template_view, name="consumption_template"),
     path("warehouses/", views.warehouse_list_view, name="warehouse_list"),
+    path("warehouses/summary.json", warehouse_metrics.warehouse_summary_json_view, name="warehouse_summary_json"),
     path("warehouses/new/", views.warehouse_create_view, name="warehouse_create"),
     path("warehouses/<int:pk>/edit/", views.warehouse_edit_view, name="warehouse_edit"),
     path("suppliers/", views.supplier_list_view, name="supplier_list"),
