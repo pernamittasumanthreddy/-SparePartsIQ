@@ -122,8 +122,8 @@ def dashboard_view(request):
             future_sum += float(f_vals[0])
 
     pva_labels = ordered_val_labels[:]
-    pva_actual = [round(pva_actual_by_label[l], 1) for l in pva_labels]
-    pva_predicted = [round(pva_pred_by_label[l], 1) for l in pva_labels]
+    pva_actual = [round(pva_actual_by_label[lbl], 1) for lbl in pva_labels]
+    pva_predicted = [round(pva_pred_by_label[lbl], 1) for lbl in pva_labels]
     if future_label:
         pva_labels.append(f"{future_label} (Forecast)")
         pva_actual.append(None)
