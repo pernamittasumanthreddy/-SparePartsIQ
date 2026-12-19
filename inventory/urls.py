@@ -1,5 +1,5 @@
 from django.urls import path
-from . import views
+from . import adjust_views, views
 
 app_name = "inventory"
 
@@ -7,6 +7,7 @@ urlpatterns = [
     path("parts/", views.part_list_view, name="part_list"),
     path("parts/new/", views.part_create_view, name="part_create"),
     path("parts/<int:pk>/", views.part_detail_view, name="part_detail"),
+    path("parts/<int:pk>/adjust/", adjust_views.part_quick_adjust_view, name="part_adjust"),
     path("parts/<int:pk>/edit/", views.part_edit_view, name="part_edit"),
     path("parts/<int:pk>/delete/", views.part_delete_view, name="part_delete"),
     path("consumption/", views.consumption_list_view, name="consumption_list"),
